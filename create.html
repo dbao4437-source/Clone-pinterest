@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MemoryPic – Tạo Pin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root {
+      --red: #e60023; --red-d: #ad081b; --bg: #fdf9f6; --white: #fff;
+      --side: 76px; --head: 68px; --body: 'DM Sans', sans-serif; --hf: 'Playfair Display', serif;
+      --border: #ede8e3; --text: #111; --muted: #767676;
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
+      --trans-smooth: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--body); background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+    /* =========================================
+       SIDEBAR GỐC CỦA BẠN (GIỮ NGUYÊN 100%)
+       ========================================= */
+    .sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--side);background:#fff;border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:18px 0 20px;z-index:500;gap:4px;}
+    .logo-btn{width:44px;height:44px;border-radius:14px;background:var(--red);display:flex;align-items:center;justify-content:center;margin-bottom:16px;cursor:pointer;border:none;}
+    .logo-btn svg{fill:#fff;width:22px;height:22px;}
+    .nav-a{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#666;font-size:19px;text-decoration:none;transition:background .15s,color .15s;}
+    .nav-a:hover,.nav-a.on{background:#f5eeeb;color:var(--red);}
+    .spacer{flex:1;}
+    .side-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#e60023,#ff6b35);color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-top:6px;}
+
+    /* =========================================
+       HEADER & MAIN (GIAO DIỆN MƯỢT MÀ)
+       ========================================= */
+    .header {
+      position: fixed; top: 0; left: var(--side); right: 0; height: var(--head);
+      background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px);
+      display: flex; align-items: center; padding: 0 32px; gap: 16px; z-index: 400; border-bottom: 1px solid var(--border);
+    }
+    .header h1 { font-family: var(--hf); font-size: 20px; margin-right: 20px; }
+    .header-sp { flex: 1; }
+    .btn {
+      border: none; padding: 10px 24px; border-radius: 24px; font-family: var(--body); font-weight: 600; font-size: 15px; cursor: pointer; transition: var(--trans-smooth);
+    }
+    .btn-draft { background: #f0ece9; color: var(--text); }
+    .btn-draft:hover { background: #e2dbd7; }
+    .btn-publish { background: var(--red); color: var(--white); font-weight: 700; }
+    .btn-publish:hover { background: var(--red-d); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(230,0,35,0.2); }
+    .btn-publish:active { transform: translateY(0); }
+
+    .main {
+      margin-left: var(--side); padding: calc(var(--head) + 40px) 40px 80px;
+      display: flex; gap: 40px; max-width: 1000px; margin-right: auto;
+    }
+
+    /* --- UPLOAD PANEL --- */
+    .upload-panel { width: 380px; flex-shrink: 0; }
+    .upload-zone {
+      background: #e9e9e9; border: 2px dashed transparent; border-radius: 32px;
+      height: 520px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+      cursor: pointer; transition: var(--trans-smooth); position: relative; overflow: hidden; padding: 30px; text-align: center;
+    }
+    .upload-zone:hover { background: #e0e0e0; }
+    .upload-zone.drag { background: #fff3f5; border-color: var(--red); transform: scale(1.02); }
+    .upload-zone.has-img { background: transparent; border: none; }
+    .upload-zone img.preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.4s ease; }
+    .upload-zone.has-img img.preview { opacity: 1; }
+    
+    .upload-icon {
+      width: 48px; height: 48px; background: var(--text); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 20px; color: var(--white);
+      transition: transform 0.3s ease;
+    }
+    .upload-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%; /* Đảm bảo phần tử chiếm trọn chiều rộng để căn giữa chuẩn xác */
+}
+    .upload-zone:hover .upload-icon { transform: translateY(-4px); }
+    .upload-text h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+    .upload-text p { font-size: 14px; color: var(--muted); line-height: 1.5; }
+    
+    .upload-overlay-btns {
+      position: absolute; top: 16px; right: 16px; display: flex; gap: 10px;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+    }
+    .upload-zone.has-img:hover .upload-overlay-btns { opacity: 1; pointer-events: auto; }
+    .uob-btn {
+      width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.9); backdrop-filter: blur(4px);
+      border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--text);
+      transition: background 0.2s, transform 0.2s; box-shadow: var(--shadow-sm);
+    }
+    .uob-btn:hover { background: var(--white); transform: scale(1.1); }
+
+    .demo-btn-wrap { margin-top: 16px; text-align: center; }
+    .demo-btn {
+      background: #f0ece9; border: none; padding: 10px 20px; border-radius: 20px;
+      font-family: var(--body); font-weight: 600; font-size: 13px; cursor: pointer; transition: background 0.2s; color: var(--text);
+    }
+    .demo-btn:hover { background: #e2dbd7; }
+
+    /* --- FORM PANEL --- */
+    .form-panel { flex: 1; display: flex; flex-direction: column; gap: 28px; }
+    .form-group { position: relative; }
+    .form-label { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 8px; display: block; text-transform: uppercase; letter-spacing: 0.5px; }
+    
+    .form-input, .form-textarea, .board-select {
+      width: 100%; border: 2px solid transparent; border-radius: 16px; padding: 16px 20px;
+      font-family: var(--body); font-size: 16px; color: var(--text); outline: none; background: #fff;
+      transition: var(--trans-smooth); box-shadow: inset 0 0 0 1px var(--border);
+    }
+    .form-input:focus, .form-textarea:focus, .board-select:focus {
+      background: #fff; box-shadow: inset 0 0 0 2px #a3c2ff, 0 4px 14px rgba(163, 194, 255, 0.2);
+    }
+    /* Tùy chỉnh input Tiêu đề */
+    #pinTitle { font-size: 28px; font-weight: 700; padding: 12px 0; background: transparent; box-shadow: none; border-bottom: 2px solid var(--border); border-radius: 0; }
+    #pinTitle:focus { border-bottom-color: var(--text); box-shadow: none; }
+    #pinTitle::placeholder { color: #ccc; font-weight: 600; }
+    
+    .form-textarea { min-height: 120px; resize: none; }
+    .char-count { position: absolute; bottom: -20px; right: 0; font-size: 12px; color: var(--muted); }
+
+    .board-select-wrap { position: relative; }
+    .board-select { appearance: none; cursor: pointer; }
+    .board-select-wrap::after {
+      content: '\f107'; font-family: 'Font Awesome 6 Free'; font-weight: 900;
+      position: absolute; right: 20px; top: 50%; transform: translateY(-50%); color: var(--text); pointer-events: none;
+    }
+
+    /* Tags */
+    .tags-wrap {
+      display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px; border-radius: 16px; background: #fff;
+      min-height: 56px; cursor: text; transition: var(--trans-smooth); box-shadow: inset 0 0 0 1px var(--border);
+    }
+    .tags-wrap:focus-within { box-shadow: inset 0 0 0 2px #a3c2ff, 0 4px 14px rgba(163, 194, 255, 0.2); }
+    .tag {
+      display: flex; align-items: center; gap: 6px; background: var(--text); color: var(--white);
+      padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 500; animation: scaleIn 0.2s ease-out;
+    }
+    @keyframes scaleIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .tag-del { cursor: pointer; font-size: 12px; opacity: 0.7; transition: opacity 0.2s; }
+    .tag-del:hover { opacity: 1; color: #ff8a8a; }
+    .tag-input { border: none; outline: none; font-family: var(--body); font-size: 15px; background: transparent; min-width: 120px; flex: 1; color: var(--text); }
+
+    /* Advanced Options */
+    .adv-section-wrap { border-top: 1px solid var(--border); padding-top: 24px; margin-top: 10px; }
+    .adv-toggle {
+      display: flex; align-items: center; justify-content: space-between; font-size: 16px; font-weight: 600; cursor: pointer; color: var(--text);
+    }
+    .adv-toggle i { transition: transform 0.3s ease; color: var(--muted); }
+    .adv-toggle.open i { transform: rotate(180deg); }
+    .adv-content { max-height: 0; overflow: hidden; transition: max-height 0.4s cubic-bezier(0, 1, 0, 1); }
+    .adv-content.open { max-height: 400px; transition: max-height 0.4s ease-in-out; }
+    
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; border-bottom: 1px solid #f0ece9; }
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle-info h4 { font-size: 15px; font-weight: 500; margin-bottom: 4px; color: var(--text); }
+    .toggle-info p { font-size: 13px; color: var(--muted); }
+    
+    .switch {
+      position: relative; width: 48px; height: 28px; background: #e0e0e0; border-radius: 14px; cursor: pointer; transition: background 0.3s; flex-shrink: 0;
+    }
+    .switch.on { background: var(--text); }
+    .switch::after {
+      content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; background: var(--white);
+      border-radius: 50%; transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    .switch.on::after { transform: translateX(20px); }
+
+    /* --- SUCCESS SCREEN --- */
+    .success-screen {
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 70vh; gap: 20px; text-align: center; opacity: 0; transition: opacity 0.5s ease;
+    }
+    .success-screen.show { opacity: 1; }
+    .success-icon {
+      width: 90px; height: 90px; background: #111; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 40px; color: var(--white); animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+    @media (max-width: 900px) {
+      .main { flex-direction: column; padding: calc(var(--head) + 20px) 24px 60px; }
+      .upload-panel { width: 100%; }
+      .sidebar { display: none; }
+      .header { left: 0; padding: 0 20px; }
+      #pinTitle { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <button class="logo-btn" onclick="location.href='landing.html'">
+    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+  </button>
+  <a href="index.html" class="nav-a"><i class="fas fa-home"></i></a>
+  <a href="#" class="nav-a"><i class="fas fa-compass"></i></a>
+  <a href="create.html" class="nav-a on"><i class="fas fa-plus-circle"></i></a>
+  <div class="spacer"></div>
+  <a href="#" class="nav-a"><i class="fas fa-cog"></i></a>
+  <div class="side-avatar">Tú</div>
+</nav>
+
+<header class="header">
+  <h1>Tạo Ghim</h1>
+  <div class="header-sp"></div>
+  <button class="btn btn-draft">Lưu nháp</button>
+  <button class="btn btn-publish" onclick="publishPin()">Đăng</button>
+</header>
+
+<main class="main" id="mainContent">
+  <div class="upload-panel">
+    <div class="upload-zone" id="uploadZone" onclick="triggerUpload()">
+      <div class="upload-content" id="uploadContent">
+        <div class="upload-icon"><i class="fas fa-arrow-up"></i></div>
+        <div class="upload-text">
+          <h3>Chọn tệp hoặc kéo thả vào đây</h3>
+          <p>Kích thước đề xuất: 1000x1500px<br>Tối đa 20MB</p>
+        </div>
+      </div>
+      <img class="preview" id="previewImg" alt="Bản xem trước">
+      <div class="upload-overlay-btns">
+        <button class="uob-btn" title="Thay đổi" onclick="triggerUpload(event)"><i class="fas fa-pen"></i></button>
+        <button class="uob-btn" title="Xoá ảnh" onclick="removeImg(event)"><i class="fas fa-trash-alt"></i></button>
+      </div>
+    </div>
+    <div class="demo-btn-wrap">
+      <button class="demo-btn" onclick="useDemo(event)">Tạo nhanh ảnh ngẫu nhiên</button>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleFile(event)">
+  </div>
+
+  <div class="form-panel">
+    <div class="form-group">
+      <input class="form-input" id="pinTitle" placeholder="Thêm tiêu đề" maxlength="100" oninput="updateCount('pinTitle','titleCount',100)">
+      <div class="char-count"><span id="titleCount">0</span>/100</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Mô tả</label>
+      <textarea class="form-textarea" id="pinDesc" placeholder="Thêm mô tả chi tiết để mọi người biết ghim này giới thiệu về điều gì" maxlength="500" oninput="updateCount('pinDesc','descCount',500)"></textarea>
+      <div class="char-count"><span id="descCount">0</span>/500</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Liên kết đích</label>
+      <input class="form-input" placeholder="Thêm liên kết liên quan">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Bảng</label>
+      <div class="board-select-wrap">
+        <select class="board-select">
+          <option value="" disabled selected>Chọn một bảng</option>
+          <option>Nội thất yêu thích</option>
+          <option>Du lịch mơ ước</option>
+          <option>Công thức nấu ăn</option>
+          <option>Nghệ thuật & Sáng tạo</option>
+          <option>Sức khoẻ & Yoga</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Chủ đề (Tags)</label>
+      <div class="tags-wrap" id="tagsWrap" onclick="document.getElementById('tagInp').focus()">
+        <input class="tag-input" id="tagInp" placeholder="Tìm kiếm hoặc tạo thẻ...">
+      </div>
+    </div>
+
+    <div class="adv-section-wrap">
+      <div class="adv-toggle" onclick="toggleAdvanced(this)">
+        Tuỳ chọn khác <i class="fas fa-chevron-down"></i>
+      </div>
+      <div class="adv-content" id="advContent">
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <h4>Cho phép nhận xét</h4>
+            <p>Mọi người có thể nhận xét về ghim này</p>
+          </div>
+          <div class="switch on" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <h4>Hiển thị các ghim tương tự</h4>
+            <p>Cho phép hiển thị sản phẩm tương tự trên ghim này</p>
+          </div>
+          <div class="switch on" onclick="this.classList.toggle('on')"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="success-screen" id="successScreen">
+  <div class="success-icon"><i class="fas fa-check"></i></div>
+  <h2 style="font-family:var(--hf);font-size:32px;color:var(--text)">Đã tạo Ghim!</h2>
+  <p style="color:var(--muted);font-size:16px;max-width:400px;line-height:1.5;">Tuyệt vời! Ghim của bạn hiện đã có mặt trên hệ thống và sẵn sàng chia sẻ nguồn cảm hứng.</p>
+  <div style="display:flex;gap:12px;margin-top:12px">
+    <button onclick="resetCreate()" class="btn btn-draft">Tạo ghim khác</button>
+    <button onclick="location.href='profile.html'" class="btn btn-publish">Xem hồ sơ</button>
+  </div>
+</div>
+
+<script>
+// --- UPLOAD LOGIC ---
+const DEMO_IMGS = [
+  'photo-1555041469-a586c61ea9bc', 'photo-1506905925346-21bda4d32df4',
+  'photo-1569718212165-3a8278d5f624', 'photo-1528360983277-13d401cdc186'
+];
+let demoIdx = 0;
+
+function triggerUpload(e) {
+  if(e) e.stopPropagation();
+  document.getElementById('fileInput').click();
+}
+
+function useDemo(e) {
+  e.stopPropagation();
+  const id = DEMO_IMGS[demoIdx++ % DEMO_IMGS.length];
+  setPreview(`https://images.unsplash.com/${id}?auto=format&fit=crop&w=600&h=800&q=80`);
+}
+
+function handleFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => setPreview(ev.target.result);
+  reader.readAsDataURL(file);
+}
+
+function setPreview(src) {
+  const img = document.getElementById('previewImg');
+  img.src = src;
+  document.getElementById('uploadZone').classList.add('has-img');
+  document.getElementById('uploadContent').style.opacity = '0';
+}
+
+function removeImg(e) {
+  e.stopPropagation();
+  const img = document.getElementById('previewImg');
+  img.src = '';
+  document.getElementById('uploadZone').classList.remove('has-img');
+  document.getElementById('uploadContent').style.opacity = '1';
+  document.getElementById('fileInput').value = ''; // reset file input
+}
+
+// --- DRAG & DROP ---
+const zone = document.getElementById('uploadZone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+zone.addEventListener('drop', e => {
+  e.preventDefault(); zone.classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) {
+    const reader = new FileReader();
+    reader.onload = ev => setPreview(ev.target.result);
+    reader.readAsDataURL(file);
+  }
+});
+
+// --- TAGS LOGIC ---
+const tags = [];
+document.getElementById('tagInp').addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ',') && e.target.value.trim()) {
+    e.preventDefault();
+    addTag(e.target.value.trim().replace(',', ''));
+    e.target.value = '';
+  }
+  if (e.key === 'Backspace' && !e.target.value && tags.length) removeTag(tags.length - 1);
+});
+
+function addTag(text) {
+  if (tags.includes(text) || tags.length >= 8) return; // Limit to 8 tags
+  tags.push(text);
+  renderTags();
+}
+
+function removeTag(idx) {
+  tags.splice(idx, 1);
+  renderTags();
+}
+
+function renderTags() {
+  const wrap = document.getElementById('tagsWrap');
+  // Keep the input, remove old tags
+  const inp = document.getElementById('tagInp');
+  wrap.innerHTML = '';
+  
+  tags.forEach((t, i) => {
+    const el = document.createElement('div');
+    el.className = 'tag';
+    el.innerHTML = `${t}<span class="tag-del" onclick="removeTag(${i})"><i class="fas fa-times"></i></span>`;
+    wrap.appendChild(el);
+  });
+  wrap.appendChild(inp);
+  inp.focus();
+}
+
+// --- UI HELPERS ---
+function updateCount(inputId, countId, max) {
+  const val = document.getElementById(inputId).value.length;
+  document.getElementById(countId).textContent = val;
+}
+
+function toggleAdvanced(el) {
+  el.classList.toggle('open');
+  document.getElementById('advContent').classList.toggle('open');
+}
+
+function publishPin() {
+  const main = document.getElementById('mainContent');
+  const success = document.getElementById('successScreen');
+  
+  main.style.display = 'none';
+  success.style.display = 'flex';
+  // Slight delay for smooth transition
+  setTimeout(() => success.classList.add('show'), 50);
+}
+
+function resetCreate() {
+  const main = document.getElementById('mainContent');
+  const success = document.getElementById('successScreen');
+  
+  success.classList.remove('show');
+  setTimeout(() => {
+    success.style.display = 'none';
+    main.style.display = 'flex';
+    
+    // Reset Form
+    document.getElementById('pinTitle').value = '';
+    document.getElementById('pinDesc').value = '';
+    updateCount('pinTitle', 'titleCount', 100);
+    updateCount('pinDesc', 'descCount', 500);
+    removeImg({ stopPropagation: () => {} });
+    tags.length = 0; renderTags();
+    window.scrollTo(0, 0);
+  }, 300); // Wait for fade out
+}
+</script>
+</body>
+</html>

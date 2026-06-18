@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MemoryPic – Trang cá nhân</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root{--red:#e60023;--red-d:#ad081b;--bg:#f8f5f2;--side:76px;--head:68px;--body:'DM Sans',sans-serif;--hf:'Playfair Display',serif;--border:#ede8e3;}
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:var(--body);background:var(--bg);color:#111;}
+
+    /* SIDEBAR (same as index) */
+    .sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--side);background:#fff;border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:18px 0 20px;z-index:500;gap:4px;}
+    .logo-btn{width:44px;height:44px;border-radius:14px;background:var(--red);display:flex;align-items:center;justify-content:center;margin-bottom:16px;cursor:pointer;transition:transform .2s;border:none;}
+    .logo-btn:hover{transform:scale(1.08);}
+    .logo-btn svg{fill:#fff;width:22px;height:22px;}
+    .nav-a{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#666;font-size:19px;text-decoration:none;transition:background .15s,color .15s;}
+    .nav-a:hover,.nav-a.on{background:#f5eeeb;color:var(--red);}
+    .spacer{flex:1;}
+    .side-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#e60023,#ff6b35);color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-top:6px;border:3px solid var(--red);}
+
+    /* HEADER */
+    .header{position:fixed;top:0;left:var(--side);right:0;height:var(--head);background:rgba(248,245,242,.95);backdrop-filter:blur(14px);display:flex;align-items:center;padding:0 28px;gap:14px;z-index:400;border-bottom:1px solid var(--border);}
+    .search-wrap{position:relative;flex:0 1 420px;}
+    .search-wrap i{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:#aaa;font-size:14px;pointer-events:none;}
+    .search-inp{width:100%;height:44px;padding:0 16px 0 42px;border-radius:22px;border:none;background:#ece7e3;font-family:var(--body);font-size:15px;outline:none;}
+    .nav-pills{display:flex;gap:8px;flex:1;overflow-x:auto;}
+    .nav-pills::-webkit-scrollbar{display:none;}
+    .npill{white-space:nowrap;padding:8px 18px;border-radius:20px;background:#fff;border:1.5px solid #ddd8d3;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;color:#333;text-decoration:none;}
+    .npill:hover{background:#111;color:#fff;border-color:#111;}
+
+    /* COVER */
+    .cover{height:280px;position:relative;overflow:hidden;margin-left:var(--side);}
+    .cover-img{width:100%;height:100%;object-fit:cover;display:block;}
+    .cover-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 40%,rgba(0,0,0,.55));}
+    .cover-edit{position:absolute;top:16px;right:20px;background:rgba(255,255,255,.18);backdrop-filter:blur(8px);border:none;color:#fff;padding:9px 18px;border-radius:20px;font-family:var(--body);font-weight:600;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:7px;}
+
+    /* PROFILE INFO */
+    .profile-bar{margin-left:var(--side);background:#fff;border-bottom:1px solid var(--border);padding:0 40px;display:flex;align-items:flex-end;gap:20px;min-height:80px;}
+    .profile-av-wrap{position:relative;margin-top:-48px;flex-shrink:0;}
+    .profile-av{width:96px;height:96px;border-radius:50%;border:4px solid #fff;overflow:hidden;background:#ddd;box-shadow:0 4px 16px rgba(0,0,0,.14);}
+    .profile-av img{width:100%;height:100%;object-fit:cover;}
+    .av-online{position:absolute;bottom:6px;right:6px;width:18px;height:18px;background:#22c55e;border-radius:50%;border:3px solid #fff;}
+    .profile-info{flex:1;padding-bottom:16px;}
+    .profile-name{font-family:var(--hf);font-size:26px;margin-bottom:4px;}
+    .profile-handle{color:#aaa;font-size:14px;margin-bottom:8px;}
+    .profile-stats{display:flex;gap:20px;font-size:14px;}
+    .pstat{display:flex;flex-direction:column;align-items:center;}
+    .pstat strong{font-size:18px;font-weight:700;}
+    .pstat span{color:#aaa;font-size:12px;}
+    .profile-actions{display:flex;gap:10px;padding-bottom:16px;margin-left:auto;}
+    .btn-edit{padding:10px 22px;border-radius:22px;background:#f0ece9;border:none;font-family:var(--body);font-weight:700;font-size:14px;cursor:pointer;}
+    .btn-share{width:42px;height:42px;border-radius:50%;background:#f0ece9;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;}
+
+    /* TABS */
+    .tabs{margin-left:var(--side);display:flex;gap:4px;padding:0 40px;background:#fff;border-bottom:1px solid var(--border);}
+    .tab{padding:14px 20px;font-size:14px;font-weight:600;cursor:pointer;color:#aaa;border-bottom:2px solid transparent;transition:all .15s;}
+    .tab.on{color:#111;border-bottom-color:#111;}
+    .tab:hover{color:#333;}
+
+    /* CONTENT */
+    .profile-content{margin-left:var(--side);padding:24px 40px 60px;}
+
+    /* BOARDS section */
+    .boards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-bottom:36px;}
+    .board-card{border-radius:18px;overflow:hidden;cursor:pointer;background:#e8e3df;position:relative;transition:transform .2s,box-shadow .2s;}
+    .board-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,.12);}
+    .board-cover{height:160px;display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:2px;}
+    .board-cover img{width:100%;height:100%;object-fit:cover;}
+    .board-cover img:first-child{grid-row:1/-1;}
+    .board-info{padding:12px 14px;}
+    .board-name{font-weight:700;font-size:14px;margin-bottom:2px;}
+    .board-count{font-size:12px;color:#aaa;}
+    .board-new{border:2px dashed #d0cbc8;display:flex;flex-direction:column;align-items:center;justify-content:center;height:200px;border-radius:18px;cursor:pointer;color:#aaa;transition:border-color .15s,color .15s;}
+    .board-new:hover{border-color:#888;color:#555;}
+    .board-new i{font-size:28px;margin-bottom:8px;}
+
+    /* MASONRY pins */
+    .masonry{columns:5;column-gap:12px;}
+    @media(max-width:1200px){.masonry{columns:4;}}
+    @media(max-width:900px){.masonry{columns:3;}}
+    @media(max-width:600px){.masonry{columns:2;}.sidebar{display:none;}.cover,.profile-bar,.tabs,.profile-content{margin-left:0;}.header{left:0;}}
+    .pin-card{break-inside:avoid;margin-bottom:12px;border-radius:16px;overflow:hidden;cursor:pointer;position:relative;background:#ddd;}
+    .pin-card img{width:100%;display:block;transition:transform .3s;}
+    .pin-card:hover img{transform:scale(1.04);}
+    .pin-ov{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.22) 0%,transparent 35%,rgba(0,0,0,.38) 100%);opacity:0;transition:opacity .22s;display:flex;flex-direction:column;justify-content:space-between;padding:10px;}
+    .pin-card:hover .pin-ov{opacity:1;}
+    .pin-top{display:flex;justify-content:flex-end;gap:6px;}
+    .pin-save{background:var(--red);color:#fff;border:none;padding:7px 15px;border-radius:18px;font-family:var(--body);font-weight:700;font-size:12px;cursor:pointer;}
+    .pin-bot{display:flex;justify-content:space-between;align-items:flex-end;}
+    .pin-title{color:#fff;font-size:12px;font-weight:600;line-height:1.3;flex:1;}
+    .pin-del{width:28px;height:28px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;border:none;color:#fff;font-size:11px;cursor:pointer;}
+
+    /* BIO SECTION */
+    .bio-section{background:#fff;border-radius:18px;padding:24px;margin-bottom:24px;border:1px solid var(--border);}
+    .bio-title{font-family:var(--hf);font-size:18px;margin-bottom:14px;}
+    .bio-text{font-size:14px;color:#555;line-height:1.7;margin-bottom:16px;}
+    .bio-tags{display:flex;flex-wrap:wrap;gap:8px;}
+    .bio-tag{padding:6px 14px;background:#f0ece9;border-radius:16px;font-size:13px;font-weight:600;color:#444;}
+.bottom-nav {
+  display: none;
+  position: fixed; bottom: 0; left: 0; right: 0;
+  height: 64px; background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px); border-top: 1px solid var(--border);
+  z-index: 900; justify-content: space-around; align-items: center;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.b-nav-item {
+  color: #888; font-size: 20px; text-decoration: none;
+  padding: 10px 16px; transition: color 0.2s;
+}
+.b-nav-item.active { color: var(--text); }
+.b-nav-add {
+  width: 44px; height: 44px; background: var(--red);
+  color: #fff; border-radius: 14px; display: flex;
+  align-items: center; justify-content: center; font-size: 20px;
+  box-shadow: 0 4px 12px rgba(230,0,35,0.2);
+}
+
+@media (max-width: 620px) {
+  .bottom-nav { display: flex; }
+  /* Tạo khoảng trống ở đáy để nội dung không bị che bởi menu */
+  .main, .profile-content { padding-bottom: 90px !important; } 
+}
+  </style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <button class="logo-btn" onclick="location.href='landing.html'">
+    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+  </button>
+  <a href="index.html" class="nav-a"><i class="fas fa-home"></i></a>
+  <a href="#" class="nav-a"><i class="fas fa-compass"></i></a>
+  <a href="create.html" class="nav-a"><i class="fas fa-plus-circle"></i></a>
+  <div class="spacer"></div>
+  <a href="#" class="nav-a"><i class="fas fa-cog"></i></a>
+  <div class="side-avatar on">Tú</div>
+</nav>
+
+<header class="header">
+  <div class="search-wrap">
+    <i class="fas fa-search"></i>
+    <input class="search-inp" placeholder="Tìm kiếm…" onclick="location.href='index.html'">
+  </div>
+  <nav class="nav-pills">
+    <a href="index.html" class="npill">🏠 Trang chủ</a>
+    <a href="#" class="npill">🌿 Thiên nhiên</a>
+    <a href="#" class="npill">🍜 Ẩm thực</a>
+    <a href="#" class="npill">✈️ Du lịch</a>
+    <a href="#" class="npill">🎨 Nghệ thuật</a>
+  </nav>
+</header>
+
+<!-- COVER -->
+<div class="cover" style="margin-top:68px">
+  <img class="cover-img" src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1400&h=280&q=80" alt="Cover">
+  <div class="cover-overlay"></div>
+  <button class="cover-edit"><i class="fas fa-camera"></i> Chỉnh ảnh bìa</button>
+</div>
+
+<!-- PROFILE BAR -->
+<div class="profile-bar">
+  <div class="profile-av-wrap">
+    <div class="profile-av"><img src="https://i.pravatar.cc/96?img=12" alt="avatar"></div>
+    <div class="av-online"></div>
+  </div>
+  <div class="profile-info">
+    <div class="profile-name">Trịnh Anh Tú</div>
+    <div class="profile-handle">@trinhanhtuu · memorypic.vn/trinhanhtuu</div>
+    <div class="profile-stats">
+      <div class="pstat"><strong id="pinCount">248</strong><span>Pins</span></div>
+      <div class="pstat"><strong>12</strong><span>Bảng</span></div>
+      <div class="pstat"><strong>3.4K</strong><span>Theo dõi</span></div>
+      <div class="pstat"><strong>1.2K</strong><span>Đang theo dõi</span></div>
+    </div>
+  </div>
+  <div class="profile-actions">
+    <button class="btn-share"><i class="fas fa-share-nodes"></i></button>
+    <button class="btn-edit" onclick="location.href='settings.html'"><i class="fas fa-pen"></i> Chỉnh sửa</button>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab on" onclick="switchTab('pins',this)">Pins đã lưu</div>
+  <div class="tab" onclick="switchTab('boards',this)">Bảng</div>
+  <div class="tab" onclick="switchTab('created',this)">Đã tạo</div>
+  <div class="tab" onclick="switchTab('liked',this)">Đã thích</div>
+</div>
+
+<!-- CONTENT -->
+<div class="profile-content">
+
+  <!-- PINS TAB -->
+  <div id="tab-pins">
+    <div class="masonry" id="pinsGrid"></div>
+  </div>
+
+  <!-- BOARDS TAB -->
+  <div id="tab-boards" style="display:none">
+    <div class="boards-grid" id="boardsGrid"></div>
+  </div>
+
+  <!-- CREATED TAB -->
+  <div id="tab-created" style="display:none">
+    <div style="text-align:center;padding:60px 0;color:#aaa">
+      <i class="fas fa-plus-circle" style="font-size:48px;margin-bottom:16px;display:block;color:#ddd"></i>
+      <p style="font-size:16px;margin-bottom:12px;color:#555;font-weight:600">Bạn chưa tạo pin nào</p>
+      <p style="font-size:14px;margin-bottom:24px">Chia sẻ ảnh và ý tưởng của bạn với cộng đồng</p>
+      <button onclick="location.href='create.html'" style="background:var(--red);color:#fff;border:none;padding:12px 28px;border-radius:24px;font-family:var(--body);font-weight:700;font-size:15px;cursor:pointer;">Tạo pin đầu tiên</button>
+    </div>
+  </div>
+
+  <!-- LIKED TAB -->
+  <div id="tab-liked" style="display:none">
+    <div class="masonry" id="likedGrid"></div>
+  </div>
+
+</div>
+
+<script>
+// ── PINS DATA (subset from DB) ──
+const MY_PINS = [
+  {id:'photo-1555041469-a586c61ea9bc',h:520,title:'Phòng khách Scandinavian'},
+  {id:'photo-1506905925346-21bda4d32df4',h:560,title:'Ruộng bậc thang Sapa'},
+  {id:'photo-1569718212165-3a8278d5f624',h:480,title:'Phở bò Hà Nội'},
+  {id:'photo-1528360983277-13d401cdc186',h:580,title:'Hội An về đêm'},
+  {id:'photo-1514888286974-6c03e2ca1dba',h:500,title:'Mèo Anh lông ngắn'},
+  {id:'photo-1499002238440-d264edd596ec',h:560,title:'Vườn lavender'},
+  {id:'photo-1541123437800-1bb1317badc2',h:540,title:'Watercolor abstract'},
+  {id:'photo-1506126613408-eca07ce68773',h:520,title:'Yoga bình minh'},
+  {id:'photo-1616594039964-ae9021a400a0',h:580,title:'Phòng ngủ boho'},
+  {id:'photo-1558618666-fcd25c85cd64',h:520,title:'Phòng khách tropical'},
+  {id:'photo-1522383225653-ed111181a951',h:500,title:'Hoa anh đào Nhật'},
+  {id:'photo-1469334031218-e382a71b716b',h:560,title:'Áo dài hiện đại'},
+  {id:'photo-1516483638261-f4dbaf036963',h:540,title:'Santorini'},
+  {id:'photo-1552053831-71594a27632d',h:500,title:'Golden Retriever'},
+  {id:'photo-1512621776951-a57141f2eefd',h:520,title:'Buddha bowl'},
+  {id:'photo-1470292113286-52f01c9e4551',h:480,title:'Rừng mùa thu'},
+  {id:'photo-1600210492486-724fe5c67fb3',h:560,title:'Góc đọc sách'},
+  {id:'photo-1482938289607-e9573fc25ebb',h:520,title:'Sushi cao cấp'},
+  {id:'photo-1493976040374-85c8e12f0c0e',h:540,title:'Kyoto đền cổ'},
+  {id:'photo-1560807707-8cc77767d783',h:500,title:'Corgi chạy nhảy'},
+  {id:'photo-1490318879797-d01c2a81af81',h:520,title:'Hoa cưới'},
+  {id:'photo-1556909114-f6e7ad7d3136',h:480,title:'Bếp hiện đại'},
+  {id:'photo-1471879832106-c7ab9e0cee23',h:560,title:'Bãi biển hoàng hôn'},
+  {id:'photo-1504754524776-8f4f37790ca0',h:500,title:'Brunch cuối tuần'},
+];
+
+const BOARDS_DATA = [
+  {name:'Nội thất yêu thích',count:42,imgs:['photo-1555041469-a586c61ea9bc','photo-1616594039964-ae9021a400a0','photo-1586023492125-27b2c045efd7']},
+  {name:'Du lịch mơ ước',count:31,imgs:['photo-1528360983277-13d401cdc186','photo-1501594907352-04cda38ebc29','photo-1516483638261-f4dbaf036963']},
+  {name:'Công thức nấu ăn',count:58,imgs:['photo-1569718212165-3a8278d5f624','photo-1504754524776-8f4f37790ca0','photo-1495474472287-4d71bcdd2085']},
+  {name:'Thiên nhiên kỳ diệu',count:24,imgs:['photo-1506905925346-21bda4d32df4','photo-1501854140801-50d01698950b','photo-1477959858617-67f85cf4f1df']},
+  {name:'Thời trang cảm hứng',count:37,imgs:['photo-1469334031218-e382a71b716b','photo-1509631179647-0177331693ae','photo-1515886657613-9f3515b0c78f']},
+  {name:'Thú cưng đáng yêu',count:65,imgs:['photo-1514888286974-6c03e2ca1dba','photo-1552053831-71594a27632d','photo-1560807707-8cc77767d783']},
+  {name:'Nghệ thuật & Sáng tạo',count:19,imgs:['photo-1541123437800-1bb1317badc2','photo-1561214115-f2f134cc4912','photo-1536924430914-91f9e2041b83']},
+  {name:'Sức khoẻ & Yoga',count:28,imgs:['photo-1506126613408-eca07ce68773','photo-1571902943202-507ec2618e8f','photo-1538805060514-97d9cc172c34']},
+  {name:'Hoa & Cây cảnh',count:33,imgs:['photo-1499002238440-d264edd596ec','photo-1522383225653-ed111181a951','photo-1462275646964-a0e3386b89fa']},
+  {name:'Sách hay mỗi tuần',count:16,imgs:['photo-1481627834876-b7833e8f5570','photo-1507003211169-0a1dd7228f2d','photo-1456513080510-7bf3a84b82f8']},
+  {name:'Ẩm thực Việt Nam',count:47,imgs:['photo-1569718212165-3a8278d5f624','photo-1476718406336-bb5a9690ee2a','photo-1495474472287-4d71bcdd2085']},
+  {name:'Moodboard 2025',count:12,imgs:['photo-1618220179428-22790b461013','photo-1524758631624-e2822e304c36','photo-1531685250784-7569952593d2']},
+];
+
+function renderPins(pins, containerId) {
+  const grid = document.getElementById(containerId);
+  grid.innerHTML = '';
+  pins.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'pin-card';
+    card.innerHTML = `
+      <img src="https://images.unsplash.com/${p.id}?auto=format&fit=crop&w=400&h=${p.h}&q=80" alt="${p.title}" loading="lazy">
+      <div class="pin-ov">
+        <div class="pin-top"><button class="pin-save">Lưu</button></div>
+        <div class="pin-bot">
+          <div class="pin-title">${p.title}</div>
+          <button class="pin-del"><i class="fas fa-ellipsis-h"></i></button>
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+function renderBoards() {
+  const grid = document.getElementById('boardsGrid');
+  grid.innerHTML = '';
+  BOARDS_DATA.forEach(b => {
+    const card = document.createElement('div');
+    card.className = 'board-card';
+    card.innerHTML = `
+      <div class="board-cover">
+        <img src="https://images.unsplash.com/${b.imgs[0]}?auto=format&fit=crop&w=180&h=160&q=75" alt="">
+        <img src="https://images.unsplash.com/${b.imgs[1]}?auto=format&fit=crop&w=90&h=80&q=75" alt="">
+        <img src="https://images.unsplash.com/${b.imgs[2]}?auto=format&fit=crop&w=90&h=80&q=75" alt="">
+      </div>
+      <div class="board-info"><div class="board-name">${b.name}</div><div class="board-count">${b.count} pins</div></div>`;
+    grid.appendChild(card);
+  });
+  // Add new board button
+  const newBtn = document.createElement('div');
+  newBtn.className = 'board-new';
+  newBtn.innerHTML = '<i class="fas fa-plus"></i><span style="font-size:14px;font-weight:600">Tạo bảng mới</span>';
+  grid.appendChild(newBtn);
+}
+
+function switchTab(tab, el) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  ['pins','boards','created','liked'].forEach(t => {
+    document.getElementById('tab-'+t).style.display = t===tab?'block':'none';
+  });
+}
+
+// LIKED PINS (slightly different selection)
+const LIKED_PINS = MY_PINS.slice(3,16).concat(MY_PINS.slice(0,3));
+
+renderPins(MY_PINS, 'pinsGrid');
+renderBoards();
+renderPins(LIKED_PINS, 'likedGrid');
+document.getElementById('pinCount').textContent = MY_PINS.length;
+</script>
+</body>
+</html>

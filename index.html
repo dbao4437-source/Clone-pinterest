@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MemoryPic – Khám phá ý tưởng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root {
+      --red:#e60023; --red-d:#ad081b;
+      --bg:#f8f5f2; --white:#fff;
+      --side:76px; --head:68px;
+      --r:18px;
+      --body:'DM Sans',sans-serif;
+      --head-f:'Playfair Display',serif;
+      --border:#ede8e3;
+      --text:#111; --muted:#777;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    html{scroll-behavior:smooth;}
+    body{font-family:var(--body);background:var(--bg);color:var(--text);overflow-x:hidden;}
+
+    /* ── SIDEBAR ── */
+    .sidebar{
+      position:fixed;top:0;left:0;bottom:0;width:var(--side);
+      background:#fff;border-right:1px solid var(--border);
+      display:flex;flex-direction:column;align-items:center;
+      padding:18px 0 20px;z-index:500;gap:4px;
+    }
+    .logo-btn{
+      width:44px;height:44px;border-radius:14px;
+      background:var(--red);display:flex;align-items:center;justify-content:center;
+      margin-bottom:16px;cursor:pointer;transition:transform .2s;border:none;
+    }
+    .logo-btn:hover{transform:scale(1.08);}
+    .logo-btn svg{fill:#fff;width:22px;height:22px;}
+    .nav-a{
+      width:48px;height:48px;border-radius:14px;
+      display:flex;align-items:center;justify-content:center;
+      color:#666;font-size:19px;text-decoration:none;
+      transition:background .15s,color .15s;position:relative;
+    }
+    .nav-a:hover,.nav-a.on{background:#f5eeeb;color:var(--red);}
+    .nav-a .tip{
+      position:absolute;left:58px;background:#111;color:#fff;
+      font-size:12px;font-weight:600;padding:5px 10px;border-radius:8px;
+      white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s;
+    }
+    .nav-a:hover .tip{opacity:1;}
+    .spacer{flex:1;}
+    .side-avatar{
+      width:40px;height:40px;border-radius:50%;
+      background:linear-gradient(135deg,#e60023,#ff6b35);
+      color:#fff;font-weight:700;font-size:15px;
+      display:flex;align-items:center;justify-content:center;
+      cursor:pointer;margin-top:6px;border:2px solid transparent;
+      transition:border-color .15s;
+    }
+    .side-avatar:hover{border-color:var(--red);}
+
+    /* ── HEADER ── */
+    .header{
+      position:fixed;top:0;left:var(--side);right:0;height:var(--head);
+      background:rgba(248,245,242,.95);backdrop-filter:blur(14px);
+      display:flex;align-items:center;padding:0 20px;gap:12px;
+      z-index:400;border-bottom:1px solid var(--border);
+    }
+    .search-wrap{position:relative;flex:0 1 480px;}
+    .search-wrap i{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:#aaa;font-size:14px;pointer-events:none;}
+    .search-inp{
+      width:100%;height:44px;padding:0 16px 0 42px;
+      border-radius:22px;border:none;background:#ece7e3;
+      font-family:var(--body);font-size:15px;outline:none;
+      transition:background .2s,box-shadow .2s;
+    }
+    .search-inp:focus{background:#fff;box-shadow:0 0 0 3px rgba(230,0,35,.12);}
+    /* search dropdown */
+    .search-drop{
+      position:absolute;top:calc(100% + 6px);left:0;right:0;
+      background:#fff;border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,.14);
+      padding:10px 0;display:none;z-index:600;
+    }
+    .search-wrap:focus-within .search-drop{display:block;}
+    .sdrop-label{font-size:11px;font-weight:700;color:#aaa;letter-spacing:1px;text-transform:uppercase;padding:6px 18px 4px;}
+    .sdrop-item{display:flex;align-items:center;gap:12px;padding:10px 18px;cursor:pointer;transition:background .1s;font-size:14px;}
+    .sdrop-item:hover{background:#f7f3f0;}
+    .sdrop-item i{width:32px;height:32px;background:#f0ece9;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#555;font-size:13px;flex-shrink:0;}
+
+    /* pills */
+    .pills{display:flex;gap:8px;align-items:center;overflow-x:auto;flex:1;min-width:0;}
+    .pills::-webkit-scrollbar{display:none;}
+    .pill{
+      white-space:nowrap;padding:8px 18px;border-radius:20px;
+      background:#fff;border:1.5px solid #ddd8d3;font-size:13px;font-weight:600;
+      cursor:pointer;transition:all .15s;color:#333;flex-shrink:0;
+    }
+    .pill:hover{border-color:#111;background:#111;color:#fff;}
+    .pill.on{background:#111;color:#fff;border-color:#111;}
+
+    /* ── MAIN ── */
+    .main{margin-left:var(--side);padding:calc(var(--head) + 18px) 18px 60px;}
+
+    /* masonry */
+    .masonry{columns:5;column-gap:12px;}
+    @media(max-width:1500px){.masonry{columns:5;}}
+    @media(max-width:1200px){.masonry{columns:4;}}
+    @media(max-width:900px){.masonry{columns:3;}}
+    @media(max-width:620px){.masonry{columns:2;}.sidebar{display:none;}.main{margin-left:0;}.header{left:0;}}
+
+    /* card */
+    .card{break-inside:avoid;margin-bottom:12px;border-radius:var(--r);overflow:hidden;position:relative;cursor:pointer;background:#ddd8d4;}
+    .card img{width:100%;display:block;transition:transform .35s ease;}
+    .card:hover img{transform:scale(1.04);}
+    .card-ov{
+      position:absolute;inset:0;
+      background:linear-gradient(to bottom,rgba(0,0,0,.25) 0%,transparent 38%,transparent 58%,rgba(0,0,0,.42) 100%);
+      opacity:0;transition:opacity .22s;
+      display:flex;flex-direction:column;justify-content:space-between;padding:11px;
+    }
+    .card:hover .card-ov{opacity:1;}
+    .card-top{display:flex;justify-content:flex-end;gap:6px;}
+    .save-btn{
+      background:var(--red);color:#fff;border:none;
+      padding:7px 16px;border-radius:20px;
+      font-family:var(--body);font-weight:700;font-size:13px;cursor:pointer;
+      transition:background .15s,transform .12s;
+    }
+    .save-btn:hover{background:var(--red-d);transform:scale(1.05);}
+    .board-btn{
+      background:rgba(255,255,255,.22);backdrop-filter:blur(6px);color:#fff;border:none;
+      padding:7px 14px;border-radius:20px;font-family:var(--body);font-weight:600;font-size:12px;
+      cursor:pointer;transition:background .15s;
+    }
+    .board-btn:hover{background:rgba(255,255,255,.35);}
+    .card-bot{display:flex;justify-content:space-between;align-items:center;}
+    .card-tag{background:rgba(255,255,255,.18);backdrop-filter:blur(6px);color:#fff;font-size:10px;font-weight:700;padding:4px 9px;border-radius:9px;letter-spacing:.5px;text-transform:uppercase;}
+    .card-icons{display:flex;gap:6px;}
+    .cic{width:30px;height:30px;background:rgba(255,255,255,.2);backdrop-filter:blur(6px);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;cursor:pointer;transition:background .15s;border:none;}
+    .cic:hover{background:rgba(255,255,255,.38);}
+    /* card username */
+    .card-user{position:absolute;bottom:0;left:0;right:0;padding:8px 11px;opacity:0;transition:opacity .22s;}
+    .card:hover .card-user{opacity:1;}
+
+    /* skeleton */
+    .sk{background:linear-gradient(90deg,#ddd8d3 25%,#e8e3de 50%,#ddd8d3 75%);background-size:200% 100%;animation:sh 1.4s infinite;}
+    @keyframes sh{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+
+    /* ── TOAST ── */
+    .toast{
+      position:fixed;bottom:30px;left:50%;
+      transform:translateX(-50%) translateY(16px);
+      background:#111;color:#fff;padding:11px 26px;
+      border-radius:28px;font-weight:600;font-size:14px;
+      opacity:0;transition:opacity .24s,transform .24s;
+      z-index:9999;pointer-events:none;
+    }
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+    /* ── MODAL (detail) ── */
+    .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(5px);z-index:800;display:none;align-items:center;justify-content:center;padding:20px;}
+    .modal-bg.open{display:flex;}
+    .modal{
+      background:#fff;border-radius:26px;
+      max-width:960px;width:100%;max-height:92vh;
+      overflow:hidden;display:flex;
+      box-shadow:0 30px 90px rgba(0,0,0,.28);
+      animation:pop .3s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes pop{from{transform:scale(.84);opacity:0;}to{transform:scale(1);opacity:1;}}
+    .m-img{width:46%;background:#111;overflow:hidden;flex-shrink:0;}
+    .m-img img{width:100%;height:100%;object-fit:cover;display:block;}
+    .m-body{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:18px;padding:28px;}
+    .m-topbar{display:flex;align-items:center;gap:10px;}
+    .m-close{width:36px;height:36px;border-radius:50%;background:#f0ece9;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;color:#555;transition:background .15s;}
+    .m-close:hover{background:#e0dad7;}
+    .m-share{width:36px;height:36px;border-radius:50%;background:#f0ece9;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;color:#555;}
+    .m-more{width:36px;height:36px;border-radius:50%;background:#f0ece9;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;color:#555;}
+    .m-sp{flex:1;}
+    .m-save{background:var(--red);color:#fff;border:none;padding:11px 26px;border-radius:24px;font-family:var(--body);font-weight:700;font-size:15px;cursor:pointer;transition:background .15s;}
+    .m-save:hover{background:var(--red-d);}
+    /* board selector */
+    .board-sel{
+      background:#f7f3f0;border:1.5px solid #e8e3e0;border-radius:12px;
+      padding:8px 14px;font-family:var(--body);font-size:13px;font-weight:600;
+      cursor:pointer;color:#333;display:flex;align-items:center;gap:6px;
+      width:100%;
+    }
+    .board-sel i{margin-left:auto;color:#aaa;}
+    .m-user{display:flex;align-items:center;gap:12px;}
+    .m-av{width:42px;height:42px;border-radius:50%;overflow:hidden;background:#ddd;flex-shrink:0;}
+    .m-av img{width:100%;height:100%;object-fit:cover;}
+    .m-uname{font-weight:700;font-size:14px;}
+    .m-follow{margin-left:auto;background:#111;color:#fff;border:none;padding:8px 18px;border-radius:20px;font-family:var(--body);font-weight:700;font-size:13px;cursor:pointer;}
+    .m-title{font-family:var(--head-f);font-size:20px;line-height:1.3;}
+    .m-desc{font-size:14px;color:#666;line-height:1.65;}
+    .m-link{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#f7f3f0;border-radius:12px;font-size:13px;color:#555;text-decoration:none;}
+    .m-link i{color:var(--red);}
+    .m-stats{display:flex;gap:18px;font-size:14px;color:#888;}
+    .m-stats span{display:flex;align-items:center;gap:6px;cursor:pointer;}
+    .m-stats span:hover{color:#333;}
+    /* comments */
+    .m-cmts{display:flex;flex-direction:column;gap:12px;}
+    .cmt{display:flex;gap:10px;align-items:flex-start;}
+    .cmt-av{width:34px;height:34px;border-radius:50%;overflow:hidden;flex-shrink:0;}
+    .cmt-av img{width:100%;height:100%;object-fit:cover;}
+    .cmt-bubble{background:#f7f3f0;border-radius:14px;padding:9px 13px;font-size:13px;line-height:1.5;}
+    .cmt-name{font-weight:700;font-size:12px;margin-bottom:3px;}
+    .cmt-input-row{display:flex;align-items:center;gap:10px;}
+    .cmt-input{flex:1;height:40px;border-radius:20px;border:1.5px solid #e8e3e0;padding:0 16px;font-family:var(--body);font-size:14px;outline:none;}
+    .cmt-input:focus{border-color:var(--red);}
+    .cmt-send{width:38px;height:38px;border-radius:50%;background:var(--red);color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+    /* related */
+    .rel-title{font-weight:700;font-size:14px;color:#333;}
+    .rel-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;}
+    .rel-grid img{width:100%;height:100px;object-fit:cover;border-radius:12px;cursor:pointer;transition:transform .2s;}
+    .rel-grid img:hover{transform:scale(1.03);}
+
+    /* section header */
+    .sec-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+    .sec-head h2{font-family:var(--head-f);font-size:22px;}
+    .sec-head span{font-size:13px;color:#aaa;font-weight:500;}
+    .sec-head a{margin-left:auto;font-size:13px;color:var(--red);font-weight:600;text-decoration:none;}
+
+    /* empty state */
+    .empty{text-align:center;padding:80px 20px;color:#aaa;}
+    .empty i{font-size:48px;margin-bottom:16px;display:block;}
+    .empty p{font-size:16px;}
+
+    /* profile dropdown */
+    .prof-drop{
+      position:absolute;bottom:70px;left:82px;
+      background:#fff;border-radius:18px;
+      box-shadow:0 8px 40px rgba(0,0,0,.16);
+      padding:10px 0;min-width:200px;
+      display:none;z-index:600;
+    }
+    .prof-drop.open{display:block;}
+    .pd-item{display:flex;align-items:center;gap:12px;padding:11px 18px;font-size:14px;cursor:pointer;transition:background .1s;color:#333;}
+    .pd-item:hover{background:#f7f3f0;}
+    .pd-item i{width:18px;color:#666;font-size:15px;}
+    .pd-sep{height:1px;background:#ede8e3;margin:6px 0;}
+    .pd-user{display:flex;align-items:center;gap:10px;padding:12px 18px 8px;}
+    .pd-av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#e60023,#ff6b35);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;}
+    .pd-name{font-weight:700;font-size:14px;}
+    .pd-email{font-size:12px;color:#aaa;}
+.bottom-nav {
+  display: none;
+  position: fixed; bottom: 0; left: 0; right: 0;
+  height: 64px; background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px); border-top: 1px solid var(--border);
+  z-index: 900; justify-content: space-around; align-items: center;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.b-nav-item {
+  color: #888; font-size: 20px; text-decoration: none;
+  padding: 10px 16px; transition: color 0.2s;
+}
+.b-nav-item.active { color: var(--text); }
+.b-nav-add {
+  width: 44px; height: 44px; background: var(--red);
+  color: #fff; border-radius: 14px; display: flex;
+  align-items: center; justify-content: center; font-size: 20px;
+  box-shadow: 0 4px 12px rgba(230,0,35,0.2);
+}
+
+@media (max-width: 620px) {
+  .bottom-nav { display: flex; }
+  .main, .profile-content { padding-bottom: 90px !important; } 
+}
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <button class="logo-btn" onclick="location.href='profile.html'" title="MemoryPic">
+    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+  </button>
+  <a href="index.html" class="nav-a on" title="Trang chủ"><i class="fas fa-home"></i><span class="tip">Trang chủ</span></a>
+  <a href="#" class="nav-a" title="Khám phá"><i class="fas fa-compass"></i><span class="tip">Khám phá</span></a>
+  <a href="#" class="nav-a" onclick="location.href='create.html'"><i class="fas fa-plus-circle"></i><span class="tip">Tạo pin</span></a>
+  <div class="spacer"></div>
+  <a href="#" class="nav-a"><i class="fas fa-cog"></i><span class="tip">Cài đặt</span></a>
+  <div class="side-avatar" id="avatarBtn" onclick="toggleProfDrop()">Tú</div>
+
+  <!-- Profile dropdown -->
+  <div class="prof-drop" id="profDrop">
+    <div class="pd-user">
+      <div class="pd-av">Tú</div>
+      <div><div class="pd-name">Trịnh Anh Tú</div><div class="pd-email">tu@memorypic.vn</div></div>
+    </div>
+    <div class="pd-sep"></div>
+    <div class="pd-item" onclick="location.href='profile.html'"><i class="fas fa-user"></i>Trang cá nhân</div>
+    <div class="pd-item"><i class="fas fa-bookmark"></i>Bộ sưu tập</div>
+    <div class="pd-item"><i class="fas fa-palette"></i>Chủ đề giao diện</div>
+    <div class="pd-sep"></div>
+    <div class="pd-item" onclick="location.href='profile.html'"><i class="fas fa-sign-out-alt"></i>Đăng xuất</div>
+  </div>
+</nav>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="search-wrap">
+    <i class="fas fa-search"></i>
+    <input class="search-inp" id="searchInp" placeholder="Tìm kiếm ảnh, chủ đề, ý tưởng..." autocomplete="off">
+    <div class="search-drop" id="searchDrop">
+      <div class="sdrop-label">Chủ đề gợi ý</div>
+      <div class="sdrop-item" onclick="filterCat('interior')"><i class="fas fa-couch"></i>Nội thất & Trang trí</div>
+      <div class="sdrop-item" onclick="filterCat('nature')"><i class="fas fa-leaf"></i>Thiên nhiên & Cảnh đẹp</div>
+      <div class="sdrop-item" onclick="filterCat('food')"><i class="fas fa-utensils"></i>Ẩm thực & Công thức</div>
+      <div class="sdrop-item" onclick="filterCat('travel')"><i class="fas fa-plane"></i>Du lịch & Khám phá</div>
+      <div class="sdrop-item" onclick="filterCat('fashion')"><i class="fas fa-tshirt"></i>Thời trang & Phong cách</div>
+      <div class="sdrop-item" onclick="filterCat('pets')"><i class="fas fa-paw"></i>Thú cưng đáng yêu</div>
+      <div class="sdrop-item" onclick="filterCat('art')"><i class="fas fa-paint-brush"></i>Nghệ thuật & Sáng tạo</div>
+    </div>
+  </div>
+  <div class="pills" id="pills"></div>
+</header>
+
+<!-- MAIN -->
+<main class="main">
+  <div id="secHead" class="sec-head" style="display:none">
+    <h2 id="secTitle"></h2>
+    <span id="secCount"></span>
+    <a href="#" onclick="filterCat('all');return false">← Tất cả</a>
+  </div>
+  <div class="masonry" id="grid"></div>
+</main>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ Đã lưu vào bộ sưu tập!</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-bg" id="modal" onclick="closeModalBg(event)">
+  <div class="modal">
+    <div class="m-img"><img id="mImg" src="" alt=""></div>
+    <div class="m-body">
+      <div class="m-topbar">
+        <button class="m-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+        <button class="m-share"><i class="fas fa-arrow-up-from-bracket"></i></button>
+        <button class="m-more"><i class="fas fa-ellipsis-h"></i></button>
+        <div class="m-sp"></div>
+        <button class="m-save" onclick="showToast()">Lưu</button>
+      </div>
+      <div class="board-sel"><i class="fas fa-bookmark" style="color:var(--red)"></i> <span id="mBoard">Mục yêu thích</span> <i class="fas fa-chevron-down"></i></div>
+      <div class="m-user">
+        <div class="m-av"><img src="" id="mAvatar" alt=""></div>
+        <div>
+          <div class="m-uname" id="mUser">–</div>
+          <div style="font-size:12px;color:#aaa" id="mFollowers">–</div>
+        </div>
+        <button class="m-follow">Theo dõi</button>
+      </div>
+      <div class="m-title" id="mTitle">–</div>
+      <div class="m-desc" id="mDesc">–</div>
+      <a href="#" class="m-link"><i class="fas fa-link"></i> <span id="mSource">memorypic.vn</span></a>
+      <div class="m-stats">
+        <span id="mLikeBtn"><i class="far fa-heart"></i> <span id="mLikes">–</span></span>
+        <span><i class="far fa-comment"></i> <span id="mComments">–</span> bình luận</span>
+        <span><i class="fas fa-bookmark"></i> <span id="mSaves">–</span> lưu</span>
+      </div>
+      <div class="m-cmts" id="mCmts"></div>
+      <div class="cmt-input-row">
+        <div class="m-av" style="width:34px;height:34px"><img src="https://i.pravatar.cc/40?img=12" alt=""></div>
+        <input class="cmt-input" placeholder="Thêm bình luận…">
+        <button class="cmt-send"><i class="fas fa-paper-plane"></i></button>
+      </div>
+      <div class="rel-title">Ảnh liên quan</div>
+      <div class="rel-grid" id="mRel"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════
+//  DATA – ~35 ảnh mỗi chủ đề
+// ═══════════════════════════════════
+const CATS = [
+  {key:'all',    label:'🏠 Tất cả'},
+  {key:'interior',label:'🛋️ Nội thất'},
+  {key:'nature',  label:'🌿 Thiên nhiên'},
+  {key:'food',    label:'🍜 Ẩm thực'},
+  {key:'travel',  label:'✈️ Du lịch'},
+  {key:'fashion', label:'👗 Thời trang'},
+  {key:'pets',    label:'🐾 Thú cưng'},
+  {key:'flowers', label:'💐 Hoa cỏ'},
+  {key:'art',     label:'🎨 Nghệ thuật'},
+  {key:'fitness', label:'🏋️ Sức khoẻ'},
+  {key:'books',   label:'📚 Đọc sách'},
+];
+
+// Helper: random height variation for masonry
+const h = (base, range) => base + Math.floor(Math.random()*range);
+
+// Unsplash photo IDs per category (curated)
+const DB = [
+  // ── INTERIOR (36 ảnh) ──
+  {c:'interior',id:'photo-1555041469-a586c61ea9bc',title:'Phòng khách Scandinavian',desc:'Phong cách tối giản với gam màu trung tính ấm áp, sofa xám và thảm dệt tay.',user:'Minh Nguyễn',av:21,fl:'12.4K',lk:'3.2K',sv:'5.1K',cm:28,w:400,h:560},
+  {c:'interior',id:'photo-1556909114-f6e7ad7d3136',title:'Bếp hiện đại tối màu',desc:'Tủ bếp đen kết hợp đá marble trắng sang trọng và thiết bị bếp cao cấp.',user:'Lan Phương',av:5,fl:'8.1K',lk:'2.4K',sv:'3.9K',cm:15,w:400,h:500},
+  {c:'interior',id:'photo-1616594039964-ae9021a400a0',title:'Phòng ngủ boho',desc:'Thiết kế bohemian ấm áp với cây xanh, ánh sáng vàng và vải dệt thủ công.',user:'Huy Trần',av:11,fl:'5.3K',lk:'4.1K',sv:'6.7K',cm:42,w:400,h:620},
+  {c:'interior',id:'photo-1593642632559-0c6d3fc62b89',title:'Góc làm việc xanh mát',desc:'Home office đầy cảm hứng với cây xanh và ánh sáng tự nhiên từ cửa sổ lớn.',user:'Thu Anh',av:47,fl:'3.2K',lk:'1.8K',sv:'2.9K',cm:11,w:400,h:480},
+  {c:'interior',id:'photo-1552321554-5fefe8c9ef14',title:'Phòng tắm spa',desc:'Không gian tắm thư giãn như spa với gỗ teak, đá cuội và cây nhiệt đới.',user:'Bảo Linh',av:33,fl:'9.7K',lk:'5.5K',sv:'8.3K',cm:37,w:400,h:540},
+  {c:'interior',id:'photo-1586023492125-27b2c045efd7',title:'Loft công nghiệp',desc:'Không gian loft với tường gạch thô, đèn Edison và đồ nội thất sắt đen.',user:'Design Lab',av:15,fl:'14.2K',lk:'3.7K',sv:'6.1K',cm:22,w:400,h:500},
+  {c:'interior',id:'photo-1560185893-a55cbc8c57e8',title:'Phòng trẻ em pastel',desc:'Góc vui chơi ngọt ngào với tone màu pastel và nội thất đơn giản dễ thương.',user:'Mẹ Yêu Con',av:27,fl:'22.1K',lk:'7.8K',sv:'12.4K',cm:64,w:400,h:540},
+  {c:'interior',id:'photo-1618220179428-22790b461013',title:'Phòng khách luxury',desc:'Nội thất cao cấp với sofa nhung xanh, bàn cẩm thạch và đèn chùm pha lê.',user:'Luxury Design',av:3,fl:'30.5K',lk:'9.1K',sv:'15.8K',cm:78,w:400,h:580},
+  {c:'interior',id:'photo-1631049307264-da0ec9d70304',title:'Phòng ngủ minimalist',desc:'Tối giản đỉnh cao với giường trắng, đèn ngủ gỗ và không gian thoáng đãng.',user:'Ngọc Hà',av:43,fl:'7.3K',lk:'2.9K',sv:'4.5K',cm:19,w:400,h:480},
+  {c:'interior',id:'photo-1600210492486-724fe5c67fb3',title:'Góc đọc sách cổ điển',desc:'Kệ sách từ sàn lên trần, ánh đèn ấm và chiếc ghế da nâu đọc sách lý tưởng.',user:'Bookworm',av:17,fl:'6.8K',lk:'4.4K',sv:'7.2K',cm:33,w:400,h:560},
+  {c:'interior',id:'photo-1600607687939-ce8a6c25118c',title:'Nhà bếp mở Địa Trung Hải',desc:'Phong cách Địa Trung Hải với gạch mosaic xanh, cây thảo mộc tươi và ánh sáng chan hoà.',user:'Casa Bella',av:29,fl:'11.6K',lk:'3.3K',sv:'5.5K',cm:27,w:400,h:520},
+  {c:'interior',id:'photo-1524758631624-e2822e304c36',title:'Phòng khách Japandi',desc:'Sự giao thoa hoàn hảo giữa phong cách Nhật Bản và Scandinavia – ấm áp, tối giản.',user:'Wabi Sabi',av:39,fl:'18.4K',lk:'6.1K',sv:'9.8K',cm:51,w:400,h:560},
+  {c:'interior',id:'photo-1505693416388-ac5ce068fe85',title:'Phòng ngủ nghỉ dưỡng',desc:'Cảm giác villa resort ngay trong phòng ngủ với rèm trắng và view cây xanh.',user:'Hotel Vibes',av:7,fl:'9.2K',lk:'3.8K',sv:'6.3K',cm:29,w:400,h:520},
+  {c:'interior',id:'photo-1567225557594-88d73e55f2cb',title:'Góc pha cà phê tại nhà',desc:'Coffee corner hoàn hảo với máy espresso, cốc gốm thủ công và kệ gia vị xinh.',user:'Home Barista',av:53,fl:'15.7K',lk:'5.2K',sv:'8.9K',cm:47,w:400,h:480},
+  {c:'interior',id:'photo-1598928506311-c55ded91a20c',title:'Phòng làm việc tối màu',desc:'Dark academia office với bàn gỗ walnut, đèn bàn đồng và đồ dùng da cao cấp.',user:'Dark Academia',av:25,fl:'7.9K',lk:'2.7K',sv:'4.1K',cm:16,w:400,h:540},
+  {c:'interior',id:'photo-1615873968403-89e068629265',title:'Bếp mở hiện đại',desc:'Không gian bếp mở kết hợp phòng ăn với đảo bếp marble và ghế bar cao.',user:'Modern Kitchen',av:41,fl:'13.3K',lk:'4.6K',sv:'7.7K',cm:38,w:400,h:500},
+  {c:'interior',id:'photo-1595526114035-0d45ed16cfbf',title:'Phòng tắm đá tự nhiên',desc:'Đá granite xám, bồn tắm đặt sàn và vòi mưa to – không gian tắm đẳng cấp.',user:'Stone & Water',av:61,fl:'10.1K',lk:'3.5K',sv:'5.8K',cm:23,w:400,h:560},
+  {c:'interior',id:'photo-1558618666-fcd25c85cd64',title:'Phòng khách tropical',desc:'Phong cách nhiệt đới với cây monstera lớn, sofa rattan và tranh botanical.',user:'Tropical Vibes',av:9,fl:'19.6K',lk:'7.2K',sv:'11.5K',cm:59,w:400,h:580},
+  // ── NATURE (36 ảnh) ──
+  {c:'nature',id:'photo-1506905925346-21bda4d32df4',title:'Ruộng bậc thang Sapa',desc:'Ruộng bậc thang xanh mướt trong sương buổi sáng tại Sapa, Lào Cai.',user:'Đức Anh',av:63,fl:'28.4K',lk:'11.2K',sv:'18.7K',cm:94,w:400,h:600},
+  {c:'nature',id:'photo-1501854140801-50d01698950b',title:'Rừng tre Arashiyama',desc:'Con đường đi giữa rừng tre xanh huyền ảo tại Arashiyama, Kyoto, Nhật Bản.',user:'Khánh Linh',av:31,fl:'14.8K',lk:'5.9K',sv:'9.4K',cm:52,w:400,h:520},
+  {c:'nature',id:'photo-1477959858617-67f85cf4f1df',title:'Hồ mùa thu',desc:'Lá phong đỏ rực phản chiếu trên mặt hồ tĩnh lặng trong mùa thu Canada.',user:'Mai Anh',av:19,fl:'11.2K',lk:'4.3K',sv:'7.1K',cm:41,w:400,h:460},
+  {c:'nature',id:'photo-1432405972618-c60b0225b8f9',title:'Thác nước nguyên sơ',desc:'Thác nước hùng vĩ giữa rừng nhiệt đới xanh mát chưa được khám phá.',user:'Explorer',av:37,fl:'7.6K',lk:'3.1K',sv:'5.2K',cm:28,w:400,h:560},
+  {c:'nature',id:'photo-1472214103451-9374bd1c798e',title:'Đồng cỏ mùa xuân',desc:'Thảm cỏ xanh rộng lớn với hoa dại vàng và trời xanh bao la.',user:'Spring Walk',av:45,fl:'9.3K',lk:'3.6K',sv:'5.9K',cm:31,w:400,h:480},
+  {c:'nature',id:'photo-1470071459604-3b5ec3a7fe05',title:'Rừng lá vàng mùa thu',desc:'Khu rừng lá vàng óng ánh dưới ánh nắng chiều của mùa thu nước Đức.',user:'Autumn Forest',av:57,fl:'16.7K',lk:'6.8K',sv:'10.4K',cm:67,w:400,h:540},
+  {c:'nature',id:'photo-1493246507139-91e8fad9978e',title:'Núi phủ tuyết',desc:'Đỉnh núi hùng vĩ phủ tuyết trắng tinh in trên nền trời xanh trong vắt.',user:'Summit Seeker',av:13,fl:'21.3K',lk:'8.5K',sv:'14.2K',cm:83,w:400,h:580},
+  {c:'nature',id:'photo-1441974231531-c6227db76b6e',title:'Rừng thông vào buổi sáng',desc:'Những tia nắng ban mai xuyên qua tán lá thông tạo hiệu ứng ánh sáng thần tiên.',user:'Morning Light',av:71,fl:'12.9K',lk:'5.1K',sv:'8.3K',cm:44,w:400,h:560},
+  {c:'nature',id:'photo-1518020382113-a7e8fc38eac9',title:'Bãi biển hoang sơ',desc:'Bãi cát trắng tinh không một bóng người, nước biển xanh trong và trời nắng gió.',user:'Ocean Soul',av:23,fl:'18.5K',lk:'7.3K',sv:'12.1K',cm:71,w:400,h:500},
+  {c:'nature',id:'photo-1504701954957-2010ec3bcec1',title:'Đầm sen hồng',desc:'Hồ sen hồng rực rỡ vào buổi sáng sớm, giọt sương còn đọng trên cánh hoa.',user:'Lotus Life',av:49,fl:'8.7K',lk:'3.4K',sv:'5.7K',cm:26,w:400,h:520},
+  {c:'nature',id:'photo-1455156218388-5e61b526818b',title:'Hang động lung linh',desc:'Hang động đá vôi kỳ diệu với nhũ đá thạch nhũ và ánh sáng huyền ảo.',user:'Cave Explorer',av:65,fl:'6.4K',lk:'2.8K',sv:'4.6K',cm:19,w:400,h:560},
+  {c:'nature',id:'photo-1508739773434-c26b3d09e071',title:'Cánh đồng hoa dương',desc:'Cánh đồng hoa hướng dương vàng rực đến tận chân trời dưới bầu trời xanh.',user:'Sunflower Field',av:77,fl:'24.6K',lk:'9.7K',sv:'16.3K',cm:102,w:400,h:500},
+  {c:'nature',id:'photo-1543966888-7c1dc482a810',title:'Rừng cây mùa đông',desc:'Cây trần trụi phủ tuyết nhẹ trong rừng mùa đông – vẻ đẹp lặng lẽ tinh khôi.',user:'Winter Woods',av:35,fl:'10.8K',lk:'4.2K',sv:'6.9K',cm:34,w:400,h:540},
+  {c:'nature',id:'photo-1449824913935-59a10b8d2000',title:'Hoàng hôn đỉnh đồi',desc:'Mặt trời đỏ rực lặn sau những ngọn đồi xanh – khoảnh khắc vàng không thể quên.',user:'Golden Hour',av:51,fl:'31.2K',lk:'12.4K',sv:'20.8K',cm:127,w:400,h:520},
+  {c:'nature',id:'photo-1504198453319-5ce911bafcde',title:'Bình minh trên biển',desc:'Mặt trời mọc trên mặt biển phẳng lặng tạo ra bức tranh màu cam hồng tuyệt đẹp.',user:'Dawn Chaser',av:69,fl:'17.3K',lk:'6.6K',sv:'11.0K',cm:58,w:400,h:480},
+  {c:'nature',id:'photo-1503435824048-a799a3a84bf7',title:'Vườn quốc gia mùa hè',desc:'Hồ nước trong xanh giữa rừng thông ở vườn quốc gia vào mùa hè.',user:'Park Life',av:83,fl:'13.5K',lk:'5.3K',sv:'8.8K',cm:46,w:400,h:560},
+  {c:'nature',id:'photo-1420593248178-d88870618ca0',title:'Đỉnh núi lúc bình minh',desc:'Nhìn từ trên đỉnh núi cao xuống biển mây trắng xoá – trải nghiệm của cả đời.',user:'Peak View',av:91,fl:'19.1K',lk:'7.5K',sv:'12.6K',cm:79,w:400,h:600},
+  {c:'nature',id:'photo-1519331379826-f10be5486c6f',title:'Sông nước mùa lũ',desc:'Dòng sông trong xanh uốn khúc qua những cánh đồng xanh rờn vào mùa mưa.',user:'River Run',av:27,fl:'8.9K',lk:'3.5K',sv:'5.8K',cm:31,w:400,h:500},
+  {c:'nature',id:'photo-1507003211169-0a1dd7228f2d',title:'Rừng mưa nhiệt đới',desc:'Không khí ẩm ướt, cây cối um tùm và tiếng thác chảy – rừng mưa nhiệt đới huyền bí.',user:'Jungle Walker',av:55,fl:'11.4K',lk:'4.5K',sv:'7.4K',cm:43,w:400,h:540},
+  // ── FOOD (36 ảnh) ──
+  {c:'food',id:'photo-1569718212165-3a8278d5f624',title:'Phở bò Hà Nội',desc:'Bát phở bò truyền thống với nước dùng xương ninh 12 tiếng, thịt bò tái và rau thơm.',user:'Nam Phong',av:17,fl:'33.2K',lk:'13.8K',sv:'22.1K',cm:148,w:400,h:520},
+  {c:'food',id:'photo-1504754524776-8f4f37790ca0',title:'Brunch cuối tuần',desc:'Đĩa brunch nhiều màu sắc với trứng benedict, avocado toast và nước ép tươi.',user:'Hà Linh',av:29,fl:'16.7K',lk:'6.5K',sv:'10.8K',cm:72,w:400,h:480},
+  {c:'food',id:'photo-1495474472287-4d71bcdd2085',title:'Cà phê trứng Hà Nội',desc:'Đặc sản cà phê trứng béo ngậy – nét văn hoá cà phê độc đáo của người Hà Nội.',user:'Tuấn Đạt',av:41,fl:'21.4K',lk:'8.9K',sv:'14.5K',cm:96,w:400,h:560},
+  {c:'food',id:'photo-1568901346375-23c9450c58cd',title:'Bánh mì Sài Gòn',desc:'Ổ bánh mì giòn tan, vỏ vàng ươm với nhân đầy đủ từ pâté, thịt nguội đến rau thơm.',user:'Thu Thảo',av:53,fl:'12.1K',lk:'5.0K',sv:'8.2K',cm:54,w:400,h:500},
+  {c:'food',id:'photo-1563805042-7684c019e1cb',title:'Chè thái đặc biệt',desc:'Ly chè thái mát lạnh với đủ loại topping ngọt mát – thức uống giải nhiệt mùa hè.',user:'Foodie VN',av:65,fl:'9.3K',lk:'3.8K',sv:'6.1K',cm:39,w:400,h:480},
+  {c:'food',id:'photo-1476718406336-bb5a9690ee2a',title:'Bún bò Huế',desc:'Tô bún bò Huế đỏ au với sả cay, chả cua và rau sống phong phú.',user:'Hương Quê',av:77,fl:'18.9K',lk:'7.6K',sv:'12.3K',cm:83,w:400,h:520},
+  {c:'food',id:'photo-1414235077428-338989a2e8c0',title:'Fine dining Sài Gòn',desc:'Món ăn fine dining được trình bày tinh tế như tác phẩm nghệ thuật tại nhà hàng 5 sao.',user:'Chef Table',av:89,fl:'28.5K',lk:'11.3K',sv:'18.9K',cm:117,w:400,h:540},
+  {c:'food',id:'photo-1540189549336-e6e99eb4b951',title:'Salad tươi ngon',desc:'Salad nhiều màu sắc với rau xanh, cà chua cherry, phô mai và dressing tự làm.',user:'Healthy Eats',av:7,fl:'14.6K',lk:'5.7K',sv:'9.4K',cm:61,w:400,h:480},
+  {c:'food',id:'photo-1565299624946-b28f40a0ae38',title:'Pizza lò củi thủ công',desc:'Chiếc pizza Napoli chính thống nướng lò củi với đế mỏng và topping tươi ngon.',user:'Pizza Artisan',av:19,fl:'11.8K',lk:'4.6K',sv:'7.7K',cm:48,w:400,h:520},
+  {c:'food',id:'photo-1512621776951-a57141f2eefd',title:'Bowl rau củ vegan',desc:'Buddha bowl đầy màu sắc và dinh dưỡng với quinoa, rau củ nướng và sốt tahini.',user:'Plant Based',av:31,fl:'22.3K',lk:'8.8K',sv:'14.7K',cm:95,w:400,h:560},
+  {c:'food',id:'photo-1565958011703-44f9829ba187',title:'Bánh ngọt artisan',desc:'Những chiếc bánh croissant bơ tan chảy và bánh ngọt thủ công nghệ nhân Pháp.',user:'Patisserie',av:43,fl:'19.7K',lk:'7.8K',sv:'13.0K',cm:84,w:400,h:500},
+  {c:'food',id:'photo-1482938289607-e9573fc25ebb',title:'Sushi cao cấp Nhật',desc:'Omakase sushi với nguyên liệu tươi nhất từ chợ cá Tsukiji, Tokyo.',user:'Sushi Master',av:55,fl:'35.6K',lk:'14.2K',sv:'23.8K',cm:162,w:400,h:520},
+  {c:'food',id:'photo-1455619452474-d2be8b1e70cd',title:'Lẩu Thái cay nồng',desc:'Nồi lẩu Thái đỏ au với hải sản tươi, nấm và rau sống – cay mà không thể bỏ qua.',user:'Spicy Life',av:67,fl:'8.4K',lk:'3.4K',sv:'5.6K',cm:37,w:400,h:540},
+  {c:'food',id:'photo-1504674900247-0877df9cc836',title:'Bữa sáng kiểu Mỹ',desc:'Full American breakfast với trứng, bacon giòn, bánh pancake và siro phong.',user:'Morning Feast',av:79,fl:'13.2K',lk:'5.2K',sv:'8.6K',cm:55,w:400,h:500},
+  {c:'food',id:'photo-1551024601-bec78aea704b',title:'Dessert tiramisu',desc:'Ly tiramisu kem mịn với cà phê espresso đậm đà và cacao rắc mịn.',user:'Sweet Tooth',av:91,fl:'16.9K',lk:'6.7K',sv:'11.2K',cm:73,w:400,h:520},
+  {c:'food',id:'photo-1547592180-85f173990554',title:'Cơm chiên Dương Châu',desc:'Cơm chiên vàng ươm với trứng, tôm, xúc xích và hành lá thơm phức.',user:'Rice Wok',av:3,fl:'7.8K',lk:'3.1K',sv:'5.1K',cm:32,w:400,h:480},
+  {c:'food',id:'photo-1490645935967-10de6ba17061',title:'Healthy meal prep',desc:'Các hộp ăn chuẩn bị sẵn cho cả tuần – sức khoẻ và tiết kiệm thời gian.',user:'Meal Prep Queen',av:15,fl:'24.1K',lk:'9.5K',sv:'15.9K',cm:108,w:400,h:540},
+  {c:'food',id:'photo-1464305795204-6f5bbfc7fb81',title:'Trà hoa sen',desc:'Ấm trà hoa sen thơm ngát – nét thanh lịch trong văn hoá uống trà Việt Nam.',user:'Tea Culture',av:27,fl:'10.6K',lk:'4.2K',sv:'6.9K',cm:45,w:400,h:500},
+  // ── TRAVEL (36 ảnh) ──
+  {c:'travel',id:'photo-1528360983277-13d401cdc186',title:'Hội An về đêm',desc:'Phố cổ Hội An lung linh dưới ánh đèn lồng đỏ – di sản văn hoá thế giới.',user:'Phước An',av:39,fl:'45.3K',lk:'18.1K',sv:'30.2K',cm:194,w:400,h:580},
+  {c:'travel',id:'photo-1555217851-6141535bd771',title:'Đà Lạt sương sớm',desc:'Thành phố ngàn hoa trong làn sương buổi sáng – thành phố lãng mạn nhất Việt Nam.',user:'Ngọc Hương',av:51,fl:'19.7K',lk:'7.8K',sv:'13.0K',cm:84,w:400,h:520},
+  {c:'travel',id:'photo-1501594907352-04cda38ebc29',title:'Vịnh Hạ Long',desc:'Kỳ quan thiên nhiên thế giới với hàng nghìn đảo đá vôi kỳ vĩ và nước biển xanh ngắt.',user:'Việt Hùng',av:63,fl:'52.8K',lk:'21.0K',sv:'35.5K',cm:228,w:400,h:560},
+  {c:'travel',id:'photo-1507525428034-b723cf961d3e',title:'Mũi Né hoàng hôn',desc:'Đồi cát đỏ tuyệt đẹp dưới ánh hoàng hôn – điểm đến độc đáo ở Bình Thuận.',user:'Bích Ngọc',av:75,fl:'14.2K',lk:'5.6K',sv:'9.4K',cm:62,w:400,h:600},
+  {c:'travel',id:'photo-1519451241324-20b4ea2c4220',title:'Ninh Bình hùng vĩ',desc:'Tràng An – quần thể danh thắng Ninh Bình với thuyền thúng lướt qua hang động.',user:'Hoàng Nam',av:87,fl:'17.6K',lk:'6.9K',sv:'11.6K',cm:78,w:400,h:460},
+  {c:'travel',id:'photo-1464817739973-0128fe77aaa1',title:'Phú Quốc nước trong',desc:'Bãi biển Sao Phú Quốc với nước biển xanh ngọc trong vắt và cát trắng mịn.',user:'Island Life',av:9,fl:'38.4K',lk:'15.3K',sv:'25.7K',cm:172,w:400,h:540},
+  {c:'travel',id:'photo-1533587851505-d119e13fa0d7',title:'Hang Sơn Đoòng',desc:'Hang động lớn nhất thế giới tại Quảng Bình với rừng cây bên trong và dòng sông ngầm.',user:'Cave Diver',av:21,fl:'29.1K',lk:'11.6K',sv:'19.4K',cm:131,w:400,h:580},
+  {c:'travel',id:'photo-1549144511-f099e773c147',title:'Phố đi bộ Hà Nội',desc:'Phố cổ Hà Nội nhộn nhịp vào cuối tuần với người người dạo bộ và ăn uống.',user:'Hanoi Lover',av:33,fl:'12.3K',lk:'4.9K',sv:'8.1K',cm:53,w:400,h:520},
+  {c:'travel',id:'photo-1572636621347-2f8d2e1b8b91',title:'Chùa một cột',desc:'Biểu tượng kiến trúc Phật giáo độc đáo của Thủ đô Hà Nội ngàn năm văn hiến.',user:'Heritage Tour',av:45,fl:'8.7K',lk:'3.5K',sv:'5.8K',cm:38,w:400,h:500},
+  {c:'travel',id:'photo-1541963463532-d68292c34b19',title:'Mekong sông nước',desc:'Chợ nổi Cái Răng Cần Thơ nhộn nhịp với thuyền bán trái cây đặc sản miền Tây.',user:'Mekong Life',av:57,fl:'16.4K',lk:'6.5K',sv:'10.9K',cm:70,w:400,h:540},
+  {c:'travel',id:'photo-1516483638261-f4dbaf036963',title:'Santorini tuyệt đẹp',desc:'Nhà trắng mái xanh Santorini – hòn đảo lãng mạn nhất của Hy Lạp và thế giới.',user:'Greece Lover',av:69,fl:'61.7K',lk:'24.6K',sv:'41.3K',cm:267,w:400,h:560},
+  {c:'travel',id:'photo-1493976040374-85c8e12f0c0e',title:'Kyoto đền cổ',desc:'Đền Fushimi Inari với hàng nghìn cổng torii đỏ trải dài trên sườn núi Kyoto.',user:'Japan Diary',av:81,fl:'44.2K',lk:'17.6K',sv:'29.5K',cm:198,w:400,h:580},
+  {c:'travel',id:'photo-1476514525535-07fb3b4ae5f1',title:'Châu Âu mùa thu',desc:'Con đường làng quê nước Đức phủ đầy lá vàng đỏ vào mùa thu đẹp như tranh.',user:'Euro Trip',av:3,fl:'23.5K',lk:'9.3K',sv:'15.6K',cm:105,w:400,h:520},
+  {c:'travel',id:'photo-1470770903676-69b98201ea1c',title:'Bắc Cực quang',desc:'Aurora borealis – dải sáng xanh lam huyền ảo nhảy múa trên bầu trời đêm Na Uy.',user:'Northern Light',av:15,fl:'72.3K',lk:'28.9K',sv:'48.6K',cm:318,w:400,h:600},
+  {c:'travel',id:'photo-1542051841857-5f90071e7989',title:'Tokyo về đêm',desc:'Shibuya crossing nhộn nhịp và rực rỡ ánh đèn neon vào ban đêm tại Tokyo.',user:'Tokyo Night',av:27,fl:'37.8K',lk:'15.1K',sv:'25.3K',cm:171,w:400,h:540},
+  {c:'travel',id:'photo-1455156218388-5e61b526818b',title:'New York skyline',desc:'Đường chân trời Manhattan lộng lẫy nhìn từ Brooklyn Bridge lúc hoàng hôn.',user:'NYC Vibes',av:39,fl:'49.6K',lk:'19.8K',sv:'33.2K',cm:224,w:400,h:500},
+  {c:'travel',id:'photo-1536098561742-ca998e48cbcc',title:'Bali ruộng lúa',desc:'Ruộng bậc thang Tegalalang xanh ngắt – biểu tượng nông nghiệp truyền thống Bali.',user:'Bali Soul',av:51,fl:'26.4K',lk:'10.5K',sv:'17.6K',cm:119,w:400,h:560},
+  {c:'travel',id:'photo-1524492412937-b28074a5d7da',title:'Ấn Độ Taj Mahal',desc:'Taj Mahal – kiệt tác kiến trúc Mughal trắng tinh phản chiếu trên hồ nước lúc bình minh.',user:'India Wonders',av:63,fl:'58.1K',lk:'23.2K',sv:'38.9K',cm:251,w:400,h:580},
+  // ── FASHION (30 ảnh) ──
+  {c:'fashion',id:'photo-1469334031218-e382a71b716b',title:'Áo dài hiện đại',desc:'Áo dài Việt Nam truyền thống kết hợp phong cách đương đại – thanh lịch và thời thượng.',user:'Huyền Trang',av:75,fl:'24.3K',lk:'9.7K',sv:'16.2K',cm:109,w:400,h:580},
+  {c:'fashion',id:'photo-1509631179647-0177331693ae',title:'Street style Sài Gòn',desc:'Thời trang đường phố trẻ trung và năng động của giới trẻ Sài Gòn ngày nay.',user:'Minh Khoa',av:7,fl:'15.8K',lk:'6.3K',sv:'10.5K',cm:71,w:400,h:500},
+  {c:'fashion',id:'photo-1515886657613-9f3515b0c78f',title:'Minimalist look',desc:'Phong cách tối giản thanh lịch: trắng đen và cắt may chuẩn xác – ít nhưng đủ.',user:'Style Guide',av:19,fl:'18.6K',lk:'7.4K',sv:'12.4K',cm:83,w:400,h:560},
+  {c:'fashion',id:'photo-1483985988355-763728e1935b',title:'Shopping day',desc:'Buổi mua sắm cuối tuần với những chiếc túi xách thời trang đầy ắp.',user:'Shop Addict',av:31,fl:'11.2K',lk:'4.5K',sv:'7.5K',cm:50,w:400,h:520},
+  {c:'fashion',id:'photo-1539109136881-3be0616acf4b',title:'Boho chic',desc:'Phong cách bohemian tự do với đầm hoa, vòng cổ tầng và sandal da.',user:'Free Spirit',av:43,fl:'21.9K',lk:'8.7K',sv:'14.6K',cm:97,w:400,h:580},
+  {c:'fashion',id:'photo-1490481651871-ab68de25d43d',title:'Công sở thanh lịch',desc:'Trang phục công sở nữ tính nhưng chuyên nghiệp – áo blazer và quần palazzo.',user:'Office Style',av:55,fl:'13.7K',lk:'5.5K',sv:'9.2K',cm:62,w:400,h:540},
+  {c:'fashion',id:'photo-1496747611176-843222e1e57c',title:'Casual chic',desc:'Phong cách casual chic hàng ngày: jeans trắng, áo kẻ sọc và giày thể thao.',user:'Daily Look',av:67,fl:'9.8K',lk:'3.9K',sv:'6.5K',cm:43,w:400,h:500},
+  {c:'fashion',id:'photo-1445205170230-053b83016050',title:'Date night outfit',desc:'Váy midi hoa nhỏ kết hợp áo khoác da – hoàn hảo cho buổi hẹn hò tối.',user:'Night Look',av:79,fl:'17.4K',lk:'6.9K',sv:'11.6K',cm:78,w:400,h:560},
+  {c:'fashion',id:'photo-1487222477894-8943e31ef7b2',title:'Sportswear thế hệ mới',desc:'Bộ thể thao năng động kết hợp màu sắc táo bạo – vừa tập vừa thời trang.',user:'Athleisure',av:91,fl:'12.6K',lk:'5.0K',sv:'8.4K',cm:56,w:400,h:500},
+  {c:'fashion',id:'photo-1552664730-d307ca884978',title:'Phong cách vintage',desc:'Thời trang vintage 80s được diện lại theo cách hiện đại và độc đáo riêng.',user:'Vintage Soul',av:13,fl:'8.3K',lk:'3.3K',sv:'5.5K',cm:37,w:400,h:540},
+  {c:'fashion',id:'photo-1534528741775-53994a69daeb',title:'Model editorial',desc:'Ảnh editorial thời trang với ánh sáng tự nhiên và trang phục couture độc đáo.',user:'Editorial',av:25,fl:'36.4K',lk:'14.5K',sv:'24.3K',cm:163,w:400,h:580},
+  {c:'fashion',id:'photo-1524504388940-b1c1722653e1',title:'Summer collection',desc:'Bộ sưu tập hè rực rỡ với màu sắc tươi sáng, chất liệu nhẹ nhàng và thoải mái.',user:'Summer Vibes',av:37,fl:'19.2K',lk:'7.7K',sv:'12.9K',cm:87,w:400,h:520},
+  // ── PETS (30 ảnh) ──
+  {c:'pets',id:'photo-1514888286974-6c03e2ca1dba',title:'Mèo Anh lông ngắn',desc:'Chú mèo BSH mặt tròn đáng yêu đang nhìn bạn với ánh mắt lười biếng dễ thương.',user:'Thùy Linh',av:49,fl:'67.8K',lk:'27.1K',sv:'45.4K',cm:348,w:400,h:500},
+  {c:'pets',id:'photo-1552053831-71594a27632d',title:'Golden Retriever vui',desc:'Chú chó Golden đang cười tươi rói và vẫy đuôi trên bãi biển buổi chiều.',user:'Quang Huy',av:61,fl:'43.5K',lk:'17.4K',sv:'29.1K',cm:223,w:400,h:540},
+  {c:'pets',id:'photo-1561037404-61cd46aa615b',title:'Mèo con ngủ ngoan',desc:'Chú mèo tam thể ngủ cuộn tròn như một quả bóng trên chiếc đệm nhung mềm.',user:'Cat Mom',av:73,fl:'31.2K',lk:'12.5K',sv:'20.9K',cm:157,w:400,h:500},
+  {c:'pets',id:'photo-1587300003388-59208cc962cb',title:'Samoyed trong tuyết',desc:'Chú chó Samoyed trắng như bông tuyết đang nô đùa trong tuyết mùa đông.',user:'Snow Pup',av:85,fl:'52.7K',lk:'21.1K',sv:'35.3K',cm:270,w:400,h:560},
+  {c:'pets',id:'photo-1548366086-7f1b76106622',title:'Hamster ăn hạt',desc:'Chú hamster má phồng như 2 cái túi đang nhấm nháp hạt hướng dương siêu cute.',user:'Hamster World',av:7,fl:'15.8K',lk:'6.3K',sv:'10.6K',cm:85,w:400,h:480},
+  {c:'pets',id:'photo-1560807707-8cc77767d783',title:'Chó corgi chạy nhảy',desc:'Chú corgi mông tròn với đôi chân ngắn tũn đang phi nước đại trên cỏ xanh.',user:'Corgi Gang',av:19,fl:'78.4K',lk:'31.4K',sv:'52.6K',cm:401,w:400,h:540},
+  {c:'pets',id:'photo-1592194996308-7b43878e84a6',title:'Mèo Maine Coon',desc:'Chú mèo Maine Coon khổng lồ với bộ lông xù như sư tử nhỏ ngồi tự hào.',user:'Big Cat',av:31,fl:'24.6K',lk:'9.8K',sv:'16.5K',cm:112,w:400,h:560},
+  {c:'pets',id:'photo-1530281700549-e82e7bf110d6',title:'Chó Pomeranian nhỏ',desc:'Chú pom fluffy bé xíu trông như đám mây di động với đôi mắt đen láy đáng yêu.',user:'Fluffy Cloud',av:43,fl:'38.9K',lk:'15.6K',sv:'26.1K',cm:196,w:400,h:500},
+  {c:'pets',id:'photo-1596854407944-bf87f6fdd049',title:'Mèo tabby lười biếng',desc:'Chú mèo tabby nằm duỗi thẳng cẳng trên ghế sofa như chủ nhân thật sự của ngôi nhà.',user:'Sofa King',av:55,fl:'19.3K',lk:'7.7K',sv:'12.9K',cm:88,w:400,h:520},
+  {c:'pets',id:'photo-1588943211346-0908a1fb0b01',title:'Chó Bull Pháp cute',desc:'French Bulldog với đôi tai dơi và bộ mặt nhăn nhó nhưng cực kỳ đáng yêu.',user:'Frenchie Love',av:67,fl:'44.7K',lk:'17.9K',sv:'30.0K',cm:229,w:400,h:540},
+  {c:'pets',id:'photo-1583337130417-3346a1be7dee',title:'Chó và chủ nhân',desc:'Khoảnh khắc ôm nhau ấm áp giữa chú chó và chủ – tình bạn không điều kiện.',user:'Dog Mom',av:79,fl:'29.5K',lk:'11.8K',sv:'19.7K',cm:149,w:400,h:520},
+  {c:'pets',id:'photo-1548199973-03cce0bbc87b',title:'Hai chú chó chơi nhau',desc:'Hai chú cún cưng đang cắn nhau nghịch ngợm và cùng nhau vui chơi dưới nắng.',user:'Play Date',av:91,fl:'22.1K',lk:'8.8K',sv:'14.8K',cm:100,w:400,h:500},
+  // ── FLOWERS (30 ảnh) ──
+  {c:'flowers',id:'photo-1499002238440-d264edd596ec',title:'Vườn lavender Provence',desc:'Cánh đồng oải hương tím mộng mơ trải dài đến tận chân trời tại Provence, Pháp.',user:'Lan Chi',av:13,fl:'38.7K',lk:'15.5K',sv:'26.0K',cm:197,w:400,h:560},
+  {c:'flowers',id:'photo-1522383225653-ed111181a951',title:'Hoa anh đào Nhật',desc:'Cây anh đào sakura nở rộ hồng phấn trên bầu trời xanh – mùa xuân Nhật Bản.',user:'Diệu Linh',av:25,fl:'72.4K',lk:'28.9K',sv:'48.6K',cm:372,w:400,h:480},
+  {c:'flowers',id:'photo-1490750967868-88df5691cc8d',title:'Hoa cúc vàng',desc:'Cánh đồng hoa cúc vàng rực rỡ dưới ánh nắng mặt trời buổi chiều tà.',user:'Petal Life',av:37,fl:'12.4K',lk:'5.0K',sv:'8.3K',cm:56,w:400,h:500},
+  {c:'flowers',id:'photo-1462275646964-a0e3386b89fa',title:'Hoa tulip nhiều màu',desc:'Vườn tulip Hà Lan với hàng triệu bông hoa đủ màu sắc vào mùa xuân.',user:'Tulip Garden',av:49,fl:'29.3K',lk:'11.7K',sv:'19.6K',cm:134,w:400,h:540},
+  {c:'flowers',id:'photo-1468327768560-75b778cbb551',title:'Hoa hồng tỷ muội',desc:'Những bông hoa hồng tỷ muội nhỏ nhắn xinh đẹp phủ đầy bụi hoa xanh lá.',user:'Rose World',av:61,fl:'18.6K',lk:'7.4K',sv:'12.4K',cm:83,w:400,h:560},
+  {c:'flowers',id:'photo-1459411552884-841db9b3cc2a',title:'Hoa mặt trời lớn',desc:'Bông hoa hướng dương khổng lồ nhìn thẳng vào máy ảnh tươi cười.',user:'Sunny Side',av:73,fl:'15.1K',lk:'6.0K',sv:'10.1K',cm:68,w:400,h:520},
+  {c:'flowers',id:'photo-1455793070497-a1a96cd2ce31',title:'Cành hoa đào Tết',desc:'Cành hoa đào hồng rực rỡ biểu trưng cho mùa xuân và Tết cổ truyền Việt Nam.',user:'Tết Vui',av:85,fl:'21.8K',lk:'8.7K',sv:'14.6K',cm:98,w:400,h:500},
+  {c:'flowers',id:'photo-1487530811015-780f53442b13',title:'Hoa cẩm tú cầu',desc:'Bông hoa cẩm tú cầu xanh tím mộng mơ – loài hoa mang thần thái tiểu thư.',user:'Hydrangea Love',av:7,fl:'17.3K',lk:'6.9K',sv:'11.6K',cm:78,w:400,h:540},
+  {c:'flowers',id:'photo-1453728013993-6d66e9c9123a',title:'Bokeh hoa cúc trắng',desc:'Hoa cúc trắng tinh khôi với hiệu ứng bokeh nền mờ – ảnh macro tuyệt đẹp.',user:'Macro World',av:19,fl:'11.6K',lk:'4.6K',sv:'7.8K',cm:52,w:400,h:520},
+  {c:'flowers',id:'photo-1490318879797-d01c2a81af81',title:'Bó hoa cưới thanh lịch',desc:'Bó hoa cưới với hoa mẫu đơn trắng và hoa baby breath phủ nhẹ – cô dâu nào cũng mơ.',user:'Wedding Bloom',av:31,fl:'24.9K',lk:'9.9K',sv:'16.6K',cm:112,w:400,h:560},
+  {c:'flowers',id:'photo-1454775064256-b65f66ef02f5',title:'Vườn nhà đầy hoa',desc:'Ban công nhỏ nhưng đầy sắc hoa – ý tưởng làm đẹp không gian sống.',user:'Garden Life',av:43,fl:'8.7K',lk:'3.5K',sv:'5.8K',cm:39,w:400,h:500},
+  {c:'flowers',id:'photo-1508610048659-a06b669e3321',title:'Hoa sen hồng',desc:'Bông sen hồng thanh khiết nở giữa hồ ao yên tĩnh vào buổi bình minh.',user:'Lotus Dawn',av:55,fl:'19.4K',lk:'7.7K',sv:'12.9K',cm:87,w:400,h:540},
+  // ── ART (30 ảnh) ──
+  {c:'art',id:'photo-1541123437800-1bb1317badc2',title:'Watercolor abstract',desc:'Màu nước chảy tự do tạo hình dạng trừu tượng – nghệ thuật của sự vô thức.',user:'Nghệ Sĩ X',av:67,fl:'9.3K',lk:'3.7K',sv:'6.2K',cm:42,w:400,h:580},
+  {c:'art',id:'photo-1578301978693-85fa9c0320b9',title:'Tranh dân gian Đông Hồ',desc:'Nghệ thuật tranh dân gian in mộc bản truyền thống Việt Nam – di sản văn hoá quý giá.',user:'Văn Hiến',av:79,fl:'7.8K',lk:'3.1K',sv:'5.2K',cm:35,w:400,h:520},
+  {c:'art',id:'photo-1561214115-f2f134cc4912',title:'Street art đầy màu sắc',desc:'Bích hoạ đường phố đa sắc trên bức tường xám – nghệ thuật thuộc về tất cả mọi người.',user:'Urban Art',av:91,fl:'18.5K',lk:'7.4K',sv:'12.4K',cm:83,w:400,h:580},
+  {c:'art',id:'photo-1513364776144-60967b0f800f',title:'Điêu khắc hiện đại',desc:'Tác phẩm điêu khắc kim loại trừu tượng đứng giữa vườn cây xanh – nghệ thuật ngoài trời.',user:'Sculpture Park',av:13,fl:'6.4K',lk:'2.6K',sv:'4.3K',cm:29,w:400,h:560},
+  {c:'art',id:'photo-1536924430914-91f9e2041b83',title:'Gốm sứ handmade',desc:'Bộ bình gốm thủ công với men mờ trái đất – nghệ thuật tạo hình đất sét đương đại.',user:'Clay Studio',av:25,fl:'12.7K',lk:'5.1K',sv:'8.5K',cm:57,w:400,h:520},
+  {c:'art',id:'photo-1558618666-fcd25c85cd64',title:'Thư pháp Á Đông',desc:'Nét bút thư pháp Hán Nôm mạnh mẽ và uyển chuyển trên nền giấy dó vàng.',user:'Thư Pháp',av:37,fl:'9.1K',lk:'3.6K',sv:'6.1K',cm:41,w:400,h:500},
+  {c:'art',id:'photo-1547826039-bfc35e0f1ea8',title:'Tranh sơn dầu chân dung',desc:'Chân dung sơn dầu cổ điển với ánh sáng Rembrandt và bút pháp tả thực tinh tế.',user:'Portrait Art',av:49,fl:'14.3K',lk:'5.7K',sv:'9.5K',cm:64,w:400,h:580},
+  {c:'art',id:'photo-1505236858219-8359eb29e329',title:'Illustration vector',desc:'Minh hoạ vector màu sắc tươi vui – phong cách đồ hoạ đương đại hiện đại.',user:'Vector Artist',av:61,fl:'16.8K',lk:'6.7K',sv:'11.2K',cm:76,w:400,h:540},
+  {c:'art',id:'photo-1464925257126-6450e871c667',title:'Origami nghệ thuật',desc:'Những chú thiên nga origami bằng giấy màu xếp khéo léo – nghệ thuật gấp giấy Nhật Bản.',user:'Paper Fold',av:73,fl:'11.2K',lk:'4.5K',sv:'7.5K',cm:50,w:400,h:520},
+  {c:'art',id:'photo-1519638399535-1b036603ac77',title:'Graffiti nghệ thuật',desc:'Graffiti nghệ thuật quy mô lớn trên tường cầu với hình ảnh sắc sảo và đầy ý nghĩa.',user:'Graffiti Life',av:85,fl:'13.6K',lk:'5.4K',sv:'9.1K',cm:61,w:400,h:560},
+  {c:'art',id:'photo-1507003211169-0a1dd7228f2d',title:'Nhiếp ảnh đen trắng',desc:'Ảnh đen trắng ẩn chứa câu chuyện – khi màu sắc biến mất, cảm xúc càng rõ hơn.',user:'Mono Photo',av:7,fl:'8.9K',lk:'3.6K',sv:'6.0K',cm:40,w:400,h:500},
+  {c:'art',id:'photo-1534430480872-3498386e7856',title:'Mosaic tile art',desc:'Nghệ thuật mosaic gốm sứ nhiều màu tạo nên bức tranh thiên nhiên trên tường.',user:'Tile Art',av:19,fl:'7.3K',lk:'2.9K',sv:'4.9K',cm:33,w:400,h:540},
+  // ── FITNESS (25 ảnh) ──
+  {c:'fitness',id:'photo-1506126613408-eca07ce68773',title:'Yoga bình minh biển',desc:'Tư thế warrior trên bãi biển đón ánh bình minh – bắt đầu ngày mới đầy năng lượng.',user:'Thảo Vân',av:31,fl:'22.8K',lk:'9.1K',sv:'15.3K',cm:103,w:400,h:540},
+  {c:'fitness',id:'photo-1571902943202-507ec2618e8f',title:'Phòng gym hiện đại',desc:'Phòng gym thiết kế thẩm mỹ, đầy đủ thiết bị hiện đại và ánh sáng tốt cho buổi tập.',user:'Gym Life',av:43,fl:'11.4K',lk:'4.5K',sv:'7.6K',cm:51,w:400,h:480},
+  {c:'fitness',id:'photo-1477332552946-cfb384aeaf1c',title:'Chạy bộ công viên',desc:'Buổi sáng chạy bộ trong công viên xanh mát – thói quen lành mạnh cho cả ngày dài.',user:'Run Club',av:55,fl:'8.7K',lk:'3.5K',sv:'5.8K',cm:39,w:400,h:460},
+  {c:'fitness',id:'photo-1517836357463-d25dfeac3438',title:'Tập tạ văn phòng',desc:'Bài tập kháng lực với tạ tay nhỏ – có thể tập ngay tại nhà hoặc văn phòng.',user:'Home Gym',av:67,fl:'14.2K',lk:'5.7K',sv:'9.5K',cm:64,w:400,h:500},
+  {c:'fitness',id:'photo-1538805060514-97d9cc172c34',title:'Thiền định buổi sáng',desc:'Buổi thiền 10 phút mỗi sáng giúp tâm trí tĩnh lặng và tập trung suốt cả ngày.',user:'Mindful Life',av:79,fl:'19.6K',lk:'7.8K',sv:'13.1K',cm:88,w:400,h:520},
+  {c:'fitness',id:'photo-1524594152303-9fd13543fe6e',title:'Lớp yoga nhóm',desc:'Lớp yoga nhóm trong phòng tập sáng thoáng – cùng nhau tập giúp duy trì động lực.',user:'Yoga Class',av:91,fl:'12.3K',lk:'4.9K',sv:'8.2K',cm:55,w:400,h:540},
+  {c:'fitness',id:'photo-1545205597-3d9d02c29597',title:'Bơi lội buổi sáng',desc:'Bơi lội – bài thể dục tổng hợp hoàn hảo rèn cả thể lực, sức bền và tâm trí.',user:'Swim Life',av:13,fl:'9.4K',lk:'3.8K',sv:'6.3K',cm:42,w:400,h:500},
+  {c:'fitness',id:'photo-1490645935967-10de6ba17061',title:'Meal prep sức khoẻ',desc:'Chuẩn bị thức ăn lành mạnh cho cả tuần – bí quyết của những người khoẻ mạnh.',user:'Nutrition First',av:25,fl:'24.7K',lk:'9.9K',sv:'16.6K',cm:112,w:400,h:520},
+  {c:'fitness',id:'photo-1526506118085-60ce8714f8c5',title:'HIIT ngoài trời',desc:'Bài tập HIIT cường độ cao ngoài trời – đốt cháy calories tối đa trong thời gian ngắn.',user:'HIIT King',av:37,fl:'7.8K',lk:'3.1K',sv:'5.2K',cm:35,w:400,h:480},
+  {c:'fitness',id:'photo-1487956382158-bb926046304a',title:'Đạp xe thể thao',desc:'Đạp xe đạp leo núi trên đường mòn rừng – thể thao mạo hiểm đầy hứng khởi.',user:'Bike Trail',av:49,fl:'10.8K',lk:'4.3K',sv:'7.2K',cm:48,w:400,h:520},
+  // ── BOOKS (25 ảnh) ──
+  {c:'books',id:'photo-1481627834876-b7833e8f5570',title:'Tủ sách vintage',desc:'Bộ sưu tập sách cổ điển với gáy da và chữ vàng – hơi thở của thời gian.',user:'Book Collector',av:61,fl:'14.3K',lk:'5.7K',sv:'9.6K',cm:65,w:400,h:560},
+  {c:'books',id:'photo-1507003211169-0a1dd7228f2d',title:'Góc đọc sách ấm cúng',desc:'Chiếc ghế đọc sách bên cửa sổ mưa, tách trà nóng và cuốn sách yêu thích.',user:'Book Nook',av:73,fl:'21.5K',lk:'8.6K',sv:'14.4K',cm:97,w:400,h:520},
+  {c:'books',id:'photo-1516979187457-637abb4f9353',title:'Đọc sách ngoài trời',desc:'Nằm dài trên thảm cỏ, tay cầm cuốn sách – cảm giác tự do và bình yên tuyệt đối.',user:'Outdoor Reader',av:85,fl:'9.7K',lk:'3.9K',sv:'6.5K',cm:44,w:400,h:500},
+  {c:'books',id:'photo-1456513080510-7bf3a84b82f8',title:'Kệ sách nghệ thuật',desc:'Kệ sách được sắp xếp theo màu sắc – vừa tổ chức vừa là trang trí nhà đẹp.',user:'Shelfie Goals',av:7,fl:'28.3K',lk:'11.3K',sv:'19.0K',cm:129,w:400,h:540},
+  {c:'books',id:'photo-1512820790803-83ca734da794',title:'Sách café Hà Nội',desc:'Một buổi chiều đọc sách tại quán cà phê sách yên tĩnh ở phố cổ Hà Nội.',user:'Café Reader',av:19,fl:'12.6K',lk:'5.0K',sv:'8.4K',cm:57,w:400,h:520},
+  {c:'books',id:'photo-1524995997946-a1c2e315a42f',title:'Sách thiếu nhi màu sắc',desc:'Bộ sách thiếu nhi hình ảnh rực rỡ, tranh minh hoạ tươi vui kích thích trí tưởng tượng.',user:'Kids Books',av:31,fl:'7.4K',lk:'3.0K',sv:'5.0K',cm:34,w:400,h:500},
+  {c:'books',id:'photo-1535905557558-afc4877a26fc',title:'Góc học tập hiệu quả',desc:'Bàn học gọn gàng với sách vở, ghi chú màu và ánh đèn vàng – không gian học lý tưởng.',user:'Study Vibes',av:43,fl:'18.9K',lk:'7.6K',sv:'12.7K',cm:85,w:400,h:540},
+  {c:'books',id:'photo-1481685249997-8f0f9c7a7a0f',title:'Đọc sách trước giường',desc:'Thói quen đọc sách trước khi ngủ – giúp tâm trí thư giãn và ngủ sâu hơn.',user:'Bedtime Read',av:55,fl:'11.2K',lk:'4.5K',sv:'7.5K',cm:50,w:400,h:520},
+  {c:'books',id:'photo-1491841550275-ad7854e35ca6',title:'Book market cuối tuần',desc:'Chợ sách cuối tuần nhộn nhịp – nơi người yêu sách gặp nhau và trao đổi kho báu.',user:'Book Fair',av:67,fl:'8.1K',lk:'3.2K',sv:'5.4K',cm:36,w:400,h:500},
+  {c:'books',id:'photo-1498243691581-b145c3f54a5a',title:'Ký ức từ những trang sách',desc:'Cuốn sách cũ đã đọc nhiều lần, trang giấy ngả vàng và ghi chú chằng chịt trong lề.',user:'Old Pages',av:79,fl:'15.7K',lk:'6.3K',sv:'10.5K',cm:71,w:400,h:560},
+];
+
+// ═══════════════════════════════════
+//  STATE
+// ═══════════════════════════════════
+let activeCat = 'all';
+let likedCards = new Set();
+let savedBoards = {};
+
+// avatar pool
+const AVATARS = ['https://i.pravatar.cc/80?img=',];
+
+// ═══════════════════════════════════
+//  PILLS
+// ═══════════════════════════════════
+const pillsCont = document.getElementById('pills');
+CATS.forEach(cat => {
+  const p = document.createElement('div');
+  p.className = 'pill' + (cat.key==='all'?' on':'');
+  p.textContent = cat.label;
+  p.dataset.key = cat.key;
+  p.onclick = () => filterCat(cat.key);
+  pillsCont.appendChild(p);
+});
+
+function filterCat(key) {
+  activeCat = key;
+  document.querySelectorAll('.pill').forEach(p => p.classList.toggle('on', p.dataset.key===key));
+  renderGrid();
+  const sh = document.getElementById('secHead');
+  if (key === 'all') { sh.style.display='none'; }
+  else {
+    const cat = CATS.find(c=>c.key===key);
+    const count = DB.filter(d=>d.c===key).length;
+    document.getElementById('secTitle').textContent = cat.label;
+    document.getElementById('secCount').textContent = count + ' ảnh';
+    sh.style.display = 'flex';
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ═══════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════
+function getFiltered() {
+  if (activeCat==='all') return [...DB].sort(()=>Math.random()-.5);
+  return DB.filter(d=>d.c===activeCat);
+}
+
+function renderGrid() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  const items = getFiltered();
+  items.forEach(item => grid.appendChild(buildCard(item)));
+}
+
+function buildCard(item) {
+  const card = document.createElement('div');
+  card.className = 'card';
+
+  const img = document.createElement('img');
+  // vary height via URL for masonry effect
+  const ph = item.h + Math.floor(Math.random()*80)-40;
+  img.src = `https://images.unsplash.com/${item.id}?auto=format&fit=crop&w=${item.w}&h=${ph}&q=80`;
+  img.alt = item.title;
+  img.loading = 'lazy';
+  img.className = 'sk';
+  img.onload = () => img.classList.remove('sk');
+  img.onerror = () => { img.src=`https://picsum.photos/seed/${item.id}/400/${ph}`; };
+
+  const ov = document.createElement('div');
+  ov.className = 'card-ov';
+
+  // top
+  const top = document.createElement('div');
+  top.className = 'card-top';
+
+  const boardBtn = document.createElement('button');
+  boardBtn.className = 'board-btn';
+  boardBtn.innerHTML = '<i class="fas fa-bookmark"></i>';
+  boardBtn.title = 'Lưu vào bảng';
+  boardBtn.onclick = e => { e.stopPropagation(); showToast(); };
+
+  const saveBtn = document.createElement('button');
+  saveBtn.className = 'save-btn';
+  saveBtn.textContent = 'Lưu';
+  saveBtn.onclick = e => { e.stopPropagation(); showToast(); };
+
+  top.appendChild(boardBtn);
+  top.appendChild(saveBtn);
+
+  // bottom
+  const bot = document.createElement('div');
+  bot.className = 'card-bot';
+
+  const tag = document.createElement('div');
+  tag.className = 'card-tag';
+  tag.textContent = CATS.find(c=>c.key===item.c)?.label.slice(2) || item.c;
+
+  const icons = document.createElement('div');
+  icons.className = 'card-icons';
+
+  const likeBtn = document.createElement('button');
+  likeBtn.className = 'cic';
+  likeBtn.innerHTML = '<i class="far fa-heart"></i>';
+  likeBtn.title = 'Thích';
+  likeBtn.onclick = e => {
+    e.stopPropagation();
+    const key = item.id;
+    if (likedCards.has(key)) { likedCards.delete(key); likeBtn.innerHTML='<i class="far fa-heart"></i>'; likeBtn.style.color=''; }
+    else { likedCards.add(key); likeBtn.innerHTML='<i class="fas fa-heart"></i>'; likeBtn.style.color='#ff4d6d'; }
+  };
+
+  const shareBtn = document.createElement('button');
+  shareBtn.className = 'cic';
+  shareBtn.innerHTML = '<i class="fas fa-share"></i>';
+  shareBtn.title = 'Chia sẻ';
+  shareBtn.onclick = e => { e.stopPropagation(); showToast('🔗 Đã sao chép liên kết!'); };
+
+  icons.appendChild(likeBtn);
+  icons.appendChild(shareBtn);
+  bot.appendChild(tag);
+  bot.appendChild(icons);
+
+  ov.appendChild(top);
+  ov.appendChild(bot);
+  card.appendChild(img);
+  card.appendChild(ov);
+  card.onclick = () => openModal(item, img.src);
+  return card;
+}
+
+// ═══════════════════════════════════
+//  MODAL
+// ═══════════════════════════════════
+const COMMENTS = [
+  {av:7,name:'Linh Nguyễn',text:'Đẹp quá trời! Mình cũng muốn thử phong cách này 😍'},
+  {av:15,name:'Minh Trần',text:'Màu sắc hài hoà và ấm áp ghê, cảm ơn bạn đã chia sẻ ✨'},
+  {av:23,name:'Hà My',text:'Lưu lại để cảm hứng cuối tuần rảnh làm thử nhé 🌿'},
+];
+
+function openModal(item, imgSrc) {
+  document.getElementById('mImg').src = imgSrc;
+  document.getElementById('mTitle').textContent = item.title;
+  document.getElementById('mDesc').textContent = item.desc;
+  document.getElementById('mUser').textContent = item.user;
+  document.getElementById('mFollowers').textContent = item.fl + ' người theo dõi';
+  document.getElementById('mLikes').textContent = item.lk;
+  document.getElementById('mComments').textContent = item.cm;
+  document.getElementById('mSaves').textContent = item.sv;
+  document.getElementById('mAvatar').src = `https://i.pravatar.cc/80?img=${item.av}`;
+  document.getElementById('mSource').textContent = 'memorypic.vn/' + item.user.toLowerCase().replace(/\s/g,'');
+
+  // Comments
+  const cmts = document.getElementById('mCmts');
+  cmts.innerHTML = '';
+  COMMENTS.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'cmt';
+    div.innerHTML = `<div class="cmt-av"><img src="https://i.pravatar.cc/40?img=${c.av}" alt=""></div><div class="cmt-bubble"><div class="cmt-name">${c.name}</div>${c.text}</div>`;
+    cmts.appendChild(div);
+  });
+
+  // Related
+  const rel = document.getElementById('mRel');
+  rel.innerHTML = '';
+  const related = DB.filter(d => d.c===item.c && d.id!==item.id).slice(0,6);
+  related.forEach(r => {
+    const img = document.createElement('img');
+    img.src = `https://images.unsplash.com/${r.id}?auto=format&fit=crop&w=160&h=100&q=70`;
+    img.alt = r.title;
+    img.title = r.title;
+    img.onclick = () => openModal(r, `https://images.unsplash.com/${r.id}?auto=format&fit=crop&w=600&h=700&q=85`);
+    rel.appendChild(img);
+  });
+
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function closeModalBg(e) { if(e.target===document.getElementById('modal')) closeModal(); }
+
+// ═══════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════
+function showToast(msg='✅ Đã lưu vào bộ sưu tập!') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// ═══════════════════════════════════
+//  SEARCH
+// ═══════════════════════════════════
+document.getElementById('searchInp').addEventListener('input', function() {
+  const q = this.value.toLowerCase().trim();
+  if (!q) { renderGrid(); return; }
+  const results = DB.filter(d =>
+    d.title.toLowerCase().includes(q) ||
+    d.desc.toLowerCase().includes(q) ||
+    d.c.includes(q) ||
+    d.user.toLowerCase().includes(q)
+  );
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  if (results.length === 0) {
+    grid.innerHTML = '<div class="empty"><i class="fas fa-search"></i><p>Không tìm thấy kết quả cho "'+q+'"</p></div>';
+  } else {
+    results.forEach(item => grid.appendChild(buildCard(item)));
+  }
+});
+
+// Keyboard: Esc closes modal
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+
+// Profile dropdown
+function toggleProfDrop() {
+  document.getElementById('profDrop').classList.toggle('open');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('#avatarBtn') && !e.target.closest('#profDrop')) {
+    document.getElementById('profDrop').classList.remove('open');
+  }
+});
+
+// ═══════════════════════════════════
+//  INIT
+// ═══════════════════════════════════
+renderGrid();
+</script>
+</body>
+</html>
